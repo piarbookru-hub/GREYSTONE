@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREYSTONE — Строительство кирпичных домов в Казани и Татарстане</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --green-dark: #1e5c3a;
+    --green-darker: #164a2e;
+    --green-light: #d4e8dc;
+    --green-lighter: #e8f2ec;
+    --green-accent: #2a7a4e;
+    --text-dark: #1a1a1a;
+    --text-gray: #555;
+    --bg: #ffffff;
+    --border: #e0e0e0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text-dark);
+    background: var(--bg);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: #fff;
+    z-index: 1000;
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow 0.3s;
+  }
+
+  .header.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80px;
+  }
+
+  .logo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-decoration: none;
+    color: var(--text-dark);
+  }
+
+  .logo-icon {
+    width: 50px;
+    height: 30px;
+    position: relative;
+    margin-bottom: 2px;
+  }
+
+  .logo-icon svg { width: 100%; height: 100%; }
+
+  .logo-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-dark);
+  }
+
+  .logo-sub {
+    font-size: 9px;
+    color: var(--text-gray);
+    letter-spacing: 0.5px;
+    margin-top: -2px;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .nav a {
+    text-decoration: none;
+    color: var(--text-dark);
+    font-size: 15px;
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+
+  .nav a:hover { color: var(--green-dark); }
+
+  .header-contacts {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--text-gray);
+  }
+
+  .header-contacts a {
+    color: var(--text-gray);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .header-contacts a:hover { color: var(--green-dark); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .btn-primary {
+    background: var(--green-dark);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--green-darker);
+    transform: translateY(-1px);
+  }
+
+  .btn-outline {
+    background: #fff;
+    color: var(--green-dark);
+    border: 1.5px solid var(--green-dark);
+  }
+
+  .btn-outline:hover {
+    background: var(--green-dark);
+    color: #fff;
+  }
+
+  .btn-white {
+    background: #fff;
+    color: var(--green-dark);
+  }
+
+  .btn-white:hover {
+    background: var(--green-light);
+  }
+
+  .btn-large {
+    padding: 18px 40px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    margin-top: 80px;
+    position: relative;
+    height: calc(100vh - 80px);
+    min-height: 600px;
+    max-height: 900px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%),
+      url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80') center/cover no-repeat;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+    color: #fff;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 64px);
+    margin-bottom: 28px;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .hero p {
+    font-size: clamp(16px, 1.5vw, 20px);
+    margin-bottom: 40px;
+    opacity: 0.92;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* ===== SECTIONS ===== */
+  section { padding: 100px 0; }
+
+  .section-header {
+    margin-bottom: 60px;
+  }
+
+  .section-header h2 {
+    font-size: clamp(32px, 4vw, 52px);
+    margin-bottom: 16px;
+    color: var(--text-dark);
+  }
+
+  .section-header .subtitle {
+    font-size: 18px;
+    color: var(--text-gray);
+    font-weight: 300;
+  }
+
+  .section-line {
+    width: 60px;
+    height: 4px;
+    background: var(--green-dark);
+    margin-top: 20px;
+    border-radius: 2px;
+  }
+
+  /* ===== WHY US ===== */
+  .why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 24px;
+  }
+
+  .why-card {
+    background: var(--green-light);
+    border-radius: 20px;
+    padding: 36px;
+    transition: transform 0.3s;
+  }
+
+  .why-card:hover { transform: translateY(-4px); }
+
+  .why-card.featured {
+    grid-row: 1 / 3;
+    background: var(--green-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 44px;
+  }
+
+  .why-card h3 {
+    font-size: 28px;
+    margin-bottom: 16px;
+    font-weight: 400;
+  }
+
+  .why-card.featured h3 { color: #fff; }
+
+  .why-card .big-number {
+    font-size: 80px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    line-height: 1;
+    margin: 20px 0;
+  }
+
+  .why-card.featured .big-number { color: #fff; font-size: 100px; }
+
+  .why-card .card-desc {
+    font-size: 15px;
+    color: var(--text-gray);
+    line-height: 1.5;
+  }
+
+  .why-card.featured .card-desc { color: rgba(255,255,255,0.85); font-size: 16px; }
+
+  /* ===== PROJECTS ===== */
+  .projects-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 50px;
+  }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pagination-text {
+    font-size: 15px;
+    color: var(--text-gray);
+    margin-right: 8px;
+  }
+
+  .pagination-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1.5px solid var(--green-dark);
+    background: #fff;
+    color: var(--green-dark);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s;
+  }
+
+  .pagination-btn:hover {
+    background: var(--green-dark);
+    color: #fff;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+
+  .project-card {
+    border-radius: 16px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .project-img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 16px;
+    display: block;
+  }
+
+  .project-info {
+    padding: 24px 0;
+  }
+
+  .project-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+
+  .project-name {
+    font-size: 28px;
+    font-family: 'Playfair Display', serif;
+    color: var(--text-dark);
+  }
+
+  .project-area {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--green-dark);
+  }
+
+  .project-beds {
+    font-size: 15px;
+    color: var(--text-gray);
+    margin-bottom: 20px;
+  }
+
+  .project-divider {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 20px;
+  }
+
+  .project-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .project-price {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--green-dark);
+  }
+
+  .project-bar {
+    height: 6px;
+    background: var(--green-light);
+    border-radius: 3px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .project-bar-fill {
+    height: 100%;
+    background: var(--green-dark);
+    border-radius: 3px;
+    width: 60%;
+  }
+
+  /* ===== MORTGAGE ===== */
+  .mortgage {
+    background: #fafafa;
+  }
+
+  .mortgage-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 32px;
+  }
+
+  .calc-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 40px;
+    border: 1px solid var(--border);
+  }
+
+  .calc-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .calc-tab {
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .calc-tab.active {
+    background: var(--green-dark);
+    color: #fff;
+    border-color: var(--green-dark);
+  }
+
+  .calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .calc-label {
+    font-size: 14px;
+    color: var(--text-gray);
+  }
+
+  .kids-selector {
+    display: flex;
+    gap: 8px;
+  }
+
+  .kid-btn {
+    width: 44px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--green-lighter);
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .kid-btn.active {
+    background: var(--green-dark);
+    color: #fff;
+    border-color: var(--green-dark);
+  }
+
+  .calc-field {
+    background: var(--green-lighter);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+
+  .calc-field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .calc-field-label {
+    font-size: 13px;
+    color: var(--text-gray);
+  }
+
+  .calc-field-value {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text-dark);
+  }
+
+  .calc-field-range {
+    font-size: 12px;
+    color: var(--text-gray);
+  }
+
+  .calc-field-row-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-gray);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--green-light);
+    border-radius: 3px;
+    outline: none;
+    margin: 12px 0;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    background: var(--green-dark);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    background: var(--green-dark);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  .calc-result {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 28px 0 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .calc-result-label {
+    font-size: 14px;
+    color: var(--text-gray);
+  }
+
+  .calc-result-sub {
+    font-size: 12px;
+    color: var(--text-gray);
+    margin-top: 4px;
+  }
+
+  .calc-result-value {
+    font-size: 42px;
+    font-family: 'Playfair Display', serif;
+    color: var(--green-dark);
+    font-weight: 400;
+  }
+
+  .calc-result-value span {
+    font-size: 18px;
+    color: var(--text-gray);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .calc-submit {
+    width: 100%;
+    padding: 18px;
+    background: var(--green-dark);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.2s;
+  }
+
+  .calc-submit:hover { background: var(--green-darker); }
+
+  .calc-note {
+    font-size: 12px;
+    color: var(--text-gray);
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  .mortgage-info {
+    background: var(--green-darker);
+    border-radius: 24px;
+    padding: 44px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .mortgage-info h3 {
+    font-size: 32px;
+    margin-bottom: 16px;
+    color: #fff;
+  }
+
+  .mortgage-info .info-desc {
+    font-size: 16px;
+    opacity: 0.85;
+    margin-bottom: 40px;
+    line-height: 1.5;
+  }
+
+  .mortgage-rate {
+    font-size: 96px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .mortgage-rate-label {
+    font-size: 14px;
+    opacity: 0.75;
+    margin-bottom: 40px;
+  }
+
+  .mortgage-details {
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 24px;
+  }
+
+  .mortgage-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    font-size: 15px;
+  }
+
+  .mortgage-detail-row span:first-child { opacity: 0.8; }
+  .mortgage-detail-row span:last-child { font-weight: 500; }
+
+  /* ===== BUILT PROJECTS ===== */
+  .built-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .filter-btn.active {
+    background: var(--green-dark);
+    color: #fff;
+    border-color: var(--green-dark);
+  }
+
+  .filter-btn:hover:not(.active) {
+    border-color: var(--green-dark);
+  }
+
+  .built-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+  }
+
+  .built-card {
+    background: var(--green-lighter);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .built-card:hover { transform: translateY(-4px); }
+
+  .built-img-wrap {
+    position: relative;
+    height: 320px;
+    overflow: hidden;
+  }
+
+  .built-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+
+  .built-card:hover .built-img { transform: scale(1.05); }
+
+  .built-arrow {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--green-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--green-dark);
+    font-size: 20px;
+  }
+
+  .built-arrow:hover {
+    background: var(--green-dark);
+    color: #fff;
+  }
+
+  .built-info {
+    padding: 28px 32px;
+  }
+
+  .built-info h3 {
+    font-size: 26px;
+    margin-bottom: 8px;
+  }
+
+  .built-meta {
+    font-size: 14px;
+    color: var(--text-gray);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .built-meta::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--green-dark);
+    border-radius: 50%;
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    background: var(--green-darker);
+    color: #fff;
+    padding: 60px 0 30px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+
+  .footer h4 {
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+
+  .footer a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+
+  .footer a:hover { color: #fff; }
+
+  .footer-logo {
+    font-size: 22px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .footer-copy {
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 24px;
+    font-size: 13px;
+    opacity: 0.6;
+    text-align: center;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .container { padding: 0 24px; }
+    .nav { gap: 20px; }
+    .why-grid { grid-template-columns: 1fr 1fr; }
+    .why-card.featured { grid-row: auto; grid-column: 1 / 3; }
+    .projects-grid { grid-template-columns: repeat(2, 1fr); }
+    .mortgage-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    .header-inner { height: 70px; }
+    .nav { display: none; }
+    .header-contacts { display: none; }
+    .hero { margin-top: 70px; min-height: 500px; }
+    section { padding: 60px 0; }
+    .why-grid { grid-template-columns: 1fr; }
+    .why-card.featured { grid-column: auto; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .built-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .projects-top { flex-direction: column; align-items: flex-start; }
+    .built-top { flex-direction: column; align-items: flex-start; }
+    .hero-buttons { flex-direction: column; }
+    .btn-large { width: 100%; }
+  }
+
+  /* ===== MOBILE MENU ===== */
+  .burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 8px;
+  }
+
+  .burger span {
+    width: 24px;
+    height: 2px;
+    background: var(--text-dark);
+    transition: all 0.3s;
+  }
+
+  @media (max-width: 768px) {
+    .burger { display: flex; }
+  }
+
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 70px;
+    left: 0; right: 0;
+    background: #fff;
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    z-index: 999;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .mobile-menu.open { display: flex; }
+
+  .mobile-menu a {
+    text-decoration: none;
+    color: var(--text-dark);
+    font-size: 18px;
+    padding: 8px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <div class="container header-inner">
+    <a href="#" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 50 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M25 2L2 20H10V28H40V20H48L25 2Z" stroke="#1a1a1a" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+      <span class="logo-text">GREYSTONE</span>
+      <span class="logo-sub">строительство кирпичных домов</span>
+    </a>
+
+    <nav class="nav">
+      <a href="#projects">Проекты</a>
+      <a href="#built">Построенные дома</a>
+      <a href="#why">О компании</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+
+    <div class="header-contacts">
+      <a href="#">Telegram</a>
+      <a href="#">MAX</a>
+      <a href="tel:+70000000000">+7 (___) ___-__-__</a>
+    </div>
+
+    <a href="#contacts" class="btn btn-primary">Обсудить проект</a>
+
+    <button class="burger" id="burger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#projects">Проекты</a>
+  <a href="#built">Построенные дома</a>
+  <a href="#why">О компании</a>
+  <a href="#contacts">Контакты</a>
+  <a href="tel:+70000000000">+7 (___) ___-__-__</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="container">
+    <div class="hero-content">
+      <h1>Строим кирпичные дома под ключ в Казани и Татарстане</h1>
+      <p>Подберём типовой проект под ваш образ жизни или разработаем индивидуальный — специально для вас.</p>
+      <div class="hero-buttons">
+        <a href="#mortgage" class="btn btn-primary btn-large">Получить расчёт</a>
+        <a href="#projects" class="btn btn-white btn-large">Смотреть проекты</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="container">
+    <div class="section-header">
+      <h2>Почему выбирают GREYSTONE</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-card featured">
+        <div>
+          <h3>Строим с 2016 года</h3>
+          <div class="big-number">400+</div>
+          <p class="card-desc">реализованных проектов</p>
+        </div>
+        <p class="card-desc">Опыт строительства загородных домов</p>
+      </div>
+
+      <div class="why-card">
+        <h3>5 лет<br>гарантии на работы</h3>
+        <p class="card-desc">Отвечаем за качество выполненных работ</p>
+      </div>
+
+      <div class="why-card">
+        <h3>Помогаем<br>с ипотекой</h3>
+        <p class="card-desc">Штатный брокер сопровождает оформление сделки</p>
+      </div>
+
+      <div class="why-card">
+        <h3>Поможем<br>с планировкой</h3>
+        <p class="card-desc">Подберём удобную планировку под вашу семью и образ жизни</p>
+      </div>
+
+      <div class="why-card">
+        <h3>Безопасность<br>расчётов через эскроу</h3>
+        <p class="card-desc">Ваши деньги на счёте в банке до завершения строительства</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" style="background:#fafafa;">
+  <div class="container">
+    <div class="projects-top">
+      <div class="section-header" style="margin-bottom:0;">
+        <h2>Проекты домов</h2>
+        <p class="subtitle">9 проектов для загородной жизни</p>
+        <div class="section-line"></div>
+      </div>
+      <div class="pagination">
+        <span class="pagination-text">1–3 из 9</span>
+        <button class="pagination-btn" aria-label="Назад">‹</button>
+        <button class="pagination-btn" aria-label="Вперёд">›</button>
+      </div>
+    </div>
+
+    <div class="projects-grid">
+      <div class="project-card">
+        <img class="project-img" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80" alt="GS-70">
+        <div class="project-info">
+          <div class="project-top-row">
+            <span class="project-name">GS-70</span>
+            <span class="project-area">68 м²</span>
+          </div>
+          <p class="project-beds">2 спальни</p>
+          <div class="project-divider"></div>
+          <div class="project-bottom">
+            <span class="project-price">от 4 973 300 ₽</span>
+            <a href="#" class="btn btn-outline">Подробнее</a>
+          </div>
+          <div class="project-bar"><div class="project-bar-fill" style="width:60%;"></div></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <img class="project-img" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80" alt="GS-78">
+        <div class="project-info">
+          <div class="project-top-row">
+            <span class="project-name">GS-78</span>
+            <span class="project-area">78 м²</span>
+          </div>
+          <p class="project-beds">3 спальни</p>
+          <div class="project-divider"></div>
+          <div class="project-bottom">
+            <span class="project-price">от 5 706 760 ₽</span>
+            <a href="#" class="btn btn-outline">Подробнее</a>
+          </div>
+          <div class="project-bar"><div class="project-bar-fill" style="width:70%;"></div></div>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <img class="project-img" src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=600&q=80" alt="GS-81">
+        <div class="project-info">
+          <div class="project-top-row">
+            <span class="project-name">GS-81</span>
+            <span class="project-area">82 м²</span>
+          </div>
+          <p class="project-beds">3 спальни</p>
+          <div class="project-divider"></div>
+          <div class="project-bottom">
+            <span class="project-price">от 5 888 630 ₽</span>
+            <a href="#" class="btn btn-outline">Подробнее</a>
+          </div>
+          <div class="project-bar"><div class="project-bar-fill" style="width:75%;"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MORTGAGE -->
+<section id="mortgage" class="mortgage">
+  <div class="container">
+    <div class="section-header">
+      <h2>Ипотека на строительство дома</h2>
+      <p class="subtitle">Рассчитайте примерный ежемесячный платёж до выбора проекта.</p>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="mortgage-grid">
+      <div class="calc-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:16px;">
+          <h3 style="font-size:28px;">Расчёт платежа</h3>
+          <div class="calc-tabs">
+            <button class="calc-tab active" data-type="family">Семейная</button>
+            <button class="calc-tab" data-type="regular">Обычная</button>
+          </div>
+        </div>
+
+        <div class="calc-row">
+          <span class="calc-label">Количество детей</span>
+          <div class="kids-selector">
+            <button class="kid-btn" data-kids="0">0</button>
+            <button class="kid-btn active" data-kids="1">1</button>
+            <button class="kid-btn" data-kids="2">2</button>
+            <button class="kid-btn" data-kids="3">3+</button>
+          </div>
+        </div>
+
+        <div class="calc-field">
+          <div class="calc-field-row">
+            <span class="calc-field-label">Стоимость дома</span>
+            <span class="calc-field-value" id="priceValue">8,5 млн ₽</span>
+          </div>
+          <input type="range" id="priceRange" min="3000000" max="30000000" value="8500000" step="100000">
+          <div class="calc-field-row-bottom">
+            <span></span>
+            <span class="calc-field-range">3–30 млн ₽</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="calc-field">
+            <div class="calc-field-row">
+              <span class="calc-field-label">Первоначальный взнос</span>
+            </div>
+            <div class="calc-field-value" id="downValue" style="font-size:18px;">1 708 500 ₽</div>
+            <input type="range" id="downRange" min="20.1" max="50" value="20.1" step="0.1">
+            <div class="calc-field-row-bottom">
+              <span></span>
+              <span class="calc-field-range">20,1–50%</span>
+            </div>
+          </div>
+
+          <div class="calc-field">
+            <div class="calc-field-row">
+              <span class="calc-field-label">Срок кредита</span>
+            </div>
+            <div class="calc-field-value" id="termValue" style="font-size:18px;">20 лет</div>
+            <input type="range" id="termRange" min="5" max="30" value="20" step="1">
+            <div class="calc-field-row-bottom">
+              <span></span>
+              <span class="calc-field-range">5–30 лет</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          <div>
+            <div class="calc-result-label">Примерный платёж в месяц</div>
+            <div class="calc-result-sub" id="resultSub">6% · взнос 20,1% · 20 лет</div>
+          </div>
+          <div class="calc-result-value"><span id="paymentValue">48 700</span> <span>₽/мес.</span></div>
+        </div>
+
+        <button class="calc-submit">
+          <span>Подобрать платёж</span>
+          <span>→</span>
+        </button>
+
+        <p class="calc-note">Пример при ставке 6% на всю сумму. При превышении лимита условия и платёж меняются.</p>
+      </div>
+
+      <div class="mortgage-info">
+        <div>
+          <h3>Семейная ипотека</h3>
+          <p class="info-desc">Программа для семей с детьми на строительство частного дома.</p>
+          <div class="mortgage-rate">6%</div>
+          <div class="mortgage-rate-label">Ставка в примере</div>
+        </div>
+        <div class="mortgage-details">
+          <div class="mortgage-detail-row">
+            <span>Первоначальный взнос</span>
+            <span>от 20,1%</span>
+          </div>
+          <div class="mortgage-detail-row">
+            <span>Лимит в Татарстане</span>
+            <span>6 млн ₽</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILT PROJECTS -->
+<section id="built">
+  <div class="container">
+    <div class="built-top">
+      <div class="section-header" style="margin-bottom:0;">
+        <h2>Реализованные проекты</h2>
+        <p class="subtitle">Посмотрите, как выглядят дома после завершения строительства.</p>
+        <div class="section-line"></div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="one">Одноэтажные</button>
+          <button class="filter-btn" data-filter="two">Двухэтажные</button>
+        </div>
+      </div>
+      <a href="#projects" class="btn btn-primary">Подобрать проект →</a>
+    </div>
+
+    <div class="built-grid">
+      <div class="built-card" data-type="one">
+        <div class="built-img-wrap">
+          <img class="built-img" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80" alt="Сапуголи">
+          <div class="built-arrow">→</div>
+        </div>
+        <div class="built-info">
+          <h3>Сапуголи</h3>
+          <div class="built-meta">Казань · 1 этаж</div>
+        </div>
+      </div>
+
+      <div class="built-card" data-type="two">
+        <div class="built-img-wrap">
+          <img class="built-img" src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=800&q=80" alt="Двухэтажный дом">
+          <div class="built-arrow">→</div>
+        </div>
+        <div class="built-info">
+          <h3>Двухэтажный дом 162 м²</h3>
+          <div class="built-meta">Казань · 2 этажа</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" id="contacts">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">GREYSTONE</div>
+        <p style="font-size:14px;opacity:0.75;line-height:1.6;">Строительство кирпичных домов под ключ в Казани и Татарстане с 2016 года.</p>
+      </div>
+      <div>
+        <h4>Навигация</h4>
+        <a href="#projects">Проекты</a>
+        <a href="#built">Построенные дома</a>
+        <a href="#why">О компании</a>
+      </div>
+      <div>
+        <h4>Услуги</h4>
+        <a href="#">Типовые проекты</a>
+        <a href="#">Индивидуальный проект</a>
+        <a href="#">Ипотека</a>
+      </div>
+      <div>
+        <h4>Контакты</h4>
+        <a href="tel:+70000000000">+7 (___) ___-__-__</a>
+        <a href="#">Telegram</a>
+        <a href="#">MAX</a>
+        <a href="#">Казань, Татарстан</a>
+      </div>
+    </div>
+    <div class="footer-copy">
+      © 2026 GREYSTONE. Все права защищены.
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Header scroll
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Burger menu
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  });
+
+  // Mortgage calculator
+  const priceRange = document.getElementById('priceRange');
+  const downRange = document.getElementById('downRange');
+  const termRange = document.getElementById('termRange');
+  const priceValue = document.getElementById('priceValue');
+  const downValue = document.getElementById('downValue');
+  const termValue = document.getElementById('termValue');
+  const paymentValue = document.getElementById('paymentValue');
+  const resultSub = document.getElementById('resultSub');
+
+  let currentRate = 6;
+  let currentType = 'family';
+
+  function formatMoney(n) {
+    return Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ');
+  }
+
+  function formatPrice(n) {
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.', ',') + ' млн ₽';
+    return formatMoney(n) + ' ₽';
+  }
+
+  function calcPayment() {
+    const price = parseFloat(priceRange.value);
+    const downPct = parseFloat(downRange.value);
+    const termYears = parseInt(termRange.value);
+
+    const downPayment = price * downPct / 100;
+    const loanAmount = price - downPayment;
+    const monthlyRate = currentRate / 100 / 12;
+    const months = termYears * 12;
+
+    let payment;
+    if (monthlyRate === 0) {
+      payment = loanAmount / months;
+    } else {
+      payment = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+    }
+
+    priceValue.textContent = formatPrice(price);
+    downValue.textContent = formatMoney(downPayment) + ' ₽';
+    termValue.textContent = termYears + (termYears === 1 ? ' год' : termYears < 5 ? ' года' : ' лет');
+    paymentValue.textContent = formatMoney(payment);
+    resultSub.textContent = currentRate + '% · взнос ' + downPct.toFixed(1).replace('.', ',') + '% · ' + termYears + ' лет';
+  }
+
+  priceRange.addEventListener('input', calcPayment);
+  downRange.addEventListener('input', calcPayment);
+  termRange.addEventListener('input', calcPayment);
+
+  // Tabs
+  document.querySelectorAll('.calc-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.calc-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentType = tab.dataset.type;
+      currentRate = currentType === 'family' ? 6 : 18;
+      calcPayment();
+    });
+  });
+
+  // Kids selector
+  document.querySelectorAll('.kid-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.kid-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Filters
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.built-card').forEach(card => {
+        if (filter === 'all' || card.dataset.type === filter) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Init
+  calcPayment();
+</script>
+
+</body>
+</html>
