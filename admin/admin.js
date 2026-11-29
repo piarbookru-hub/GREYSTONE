@@ -741,13 +741,22 @@ async function enterApp() {
 function logout() {
     if (Object.keys(pending).length && !confirm('Есть несохранённые изменения. Выйти?')) return;
     ss.del('gh_token');
-    ls.del('gh_token');
+    // Постоянно сохранённый токен оставляем в localStorage.
     token = null;
     ls.del('cms_currentFile');
     ls.del('cms_currentOwner');
     ls.del('cms_currentRepo');
     clearPendingDraft();
-    location.reload();
+    pending = {};
+    $('editorApp').classList.remove('active');
+    $('loginScreen').style.display = 'flex';
+    $('tokenInput').value = ls.get('gh_token') || '';
+    $('loginBtn').disabled = false;
+    $('loginBtn').textContent = 'Войти';
+    closePanel();
+    document.querySelectorAll('.modal-overlay.show').forEach(el => closeModal(el.id));
+    $('siteIframe').removeAttribute('srcdoc');
+    $('siteIframe').src = 'about:blank';
 }
 
 function showSetup() {
