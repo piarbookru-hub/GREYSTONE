@@ -19,12 +19,12 @@
         <div class="form-group">
             <label for="tokenInput">Personal Access Token</label>
             <input type="password" id="tokenInput" placeholder="github_pat_… или ghp_…" autocomplete="off">
+            <label style="display:flex;align-items:center;gap:8px;margin-top:12px;"><input type="checkbox" id="rememberToken"> Запомнить токен на этом устройстве</label>
+            <small style="display:block;color:#999;margin-top:8px;">Только для личного устройства: токен хранится в браузере без шифрования и доступен скриптам сайта в превью.</small>
         </div>
         <button class="btn" id="loginBtn">Войти</button>
         <div class="error-msg" id="loginError" role="alert"></div>
-        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="help-link">
-            <i class="fas fa-external-link-alt"></i> Создать fine-grained токен (только нужные репозитории, Contents: Read and write)
-        </a>
+
     </div>
 </div>
 
