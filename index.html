@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -5,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GREYSTONE — Строительство кирпичных домов в Казани и Татарстане</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 10h-7v8h-10v-8H4l12-10z' fill='%231e5c3a'/%3E%3C/svg%3E">
 <style>
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
   :root {
     --green-dark: #1e5c3a;
     --green-darker: #164a2e;
@@ -19,9 +20,20 @@
     --bg: #ffffff;
     --border: #e0e0e0;
   }
-
-  html { scroll-behavior: smooth; }
-
+  [hidden] { display: none !important; }
+  .pagination-btn:disabled { opacity: 0.4; cursor: default; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; }
+  }
+  input[type="range"]:focus-visible { outline: 2px solid var(--green-accent); outline-offset: 4px; }
+  @media (max-width: 600px) {
+    .mortgage .calc-card { padding: 24px 16px; }
+    .calc-card .calc-two-columns { grid-template-columns: 1fr !important; }
+    .project-bottom { flex-wrap: wrap; gap: 12px; }
+  }
+  @media (min-width: 769px) { .mobile-menu.open { display: none; } }
   body {
     font-family: 'Inter', sans-serif;
     color: var(--text-dark);
@@ -29,19 +41,16 @@
     line-height: 1.6;
     overflow-x: hidden;
   }
-
   h1, h2, h3, h4 {
     font-family: 'Playfair Display', serif;
     font-weight: 400;
     line-height: 1.15;
   }
-
   .container {
     max-width: 1280px;
     margin: 0 auto;
     padding: 0 40px;
   }
-
   /* ===== HEADER ===== */
   .header {
     position: fixed;
@@ -51,33 +60,29 @@
     border-bottom: 1px solid var(--border);
     transition: box-shadow 0.3s;
   }
-
   .header.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
-
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     height: 80px;
+    gap: 16px;
   }
-
   .logo {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     text-decoration: none;
     color: var(--text-dark);
+    flex-shrink: 0;
   }
-
   .logo-icon {
     width: 50px;
     height: 30px;
     position: relative;
     margin-bottom: 2px;
   }
-
   .logo-icon svg { width: 100%; height: 100%; }
-
   .logo-text {
     font-family: 'Inter', sans-serif;
     font-size: 14px;
@@ -85,20 +90,17 @@
     letter-spacing: 2px;
     color: var(--text-dark);
   }
-
   .logo-sub {
     font-size: 9px;
     color: var(--text-gray);
     letter-spacing: 0.5px;
     margin-top: -2px;
   }
-
   .nav {
     display: flex;
     align-items: center;
     gap: 36px;
   }
-
   .nav a {
     text-decoration: none;
     color: var(--text-dark);
@@ -106,9 +108,7 @@
     font-weight: 400;
     transition: color 0.2s;
   }
-
   .nav a:hover { color: var(--green-dark); }
-
   .header-contacts {
     display: flex;
     align-items: center;
@@ -116,15 +116,12 @@
     font-size: 13px;
     color: var(--text-gray);
   }
-
   .header-contacts a {
     color: var(--text-gray);
     text-decoration: none;
     transition: color 0.2s;
   }
-
   .header-contacts a:hover { color: var(--green-dark); }
-
   .btn {
     display: inline-flex;
     align-items: center;
@@ -138,44 +135,37 @@
     border: none;
     transition: all 0.3s;
     font-family: 'Inter', sans-serif;
+    white-space: nowrap;
   }
-
   .btn-primary {
     background: var(--green-dark);
     color: #fff;
   }
-
   .btn-primary:hover {
     background: var(--green-darker);
     transform: translateY(-1px);
   }
-
   .btn-outline {
     background: #fff;
     color: var(--green-dark);
     border: 1.5px solid var(--green-dark);
   }
-
   .btn-outline:hover {
     background: var(--green-dark);
     color: #fff;
   }
-
   .btn-white {
     background: #fff;
     color: var(--green-dark);
   }
-
   .btn-white:hover {
     background: var(--green-light);
   }
-
   .btn-large {
     padding: 18px 40px;
     font-size: 16px;
     border-radius: 14px;
   }
-
   /* ===== HERO ===== */
   .hero {
     margin-top: 80px;
@@ -187,7 +177,6 @@
     align-items: center;
     overflow: hidden;
   }
-
   .hero-bg {
     position: absolute;
     inset: 0;
@@ -196,21 +185,18 @@
       url('images/hero-bg.webp') center/cover no-repeat;
     z-index: 0;
   }
-
   .hero-content {
     position: relative;
     z-index: 1;
     max-width: 650px;
     color: #fff;
   }
-
   .hero h1 {
     font-size: clamp(36px, 5vw, 64px);
     margin-bottom: 28px;
     font-weight: 400;
     line-height: 1.1;
   }
-
   .hero p {
     font-size: clamp(16px, 1.5vw, 20px);
     margin-bottom: 40px;
@@ -218,32 +204,26 @@
     line-height: 1.5;
     font-weight: 300;
   }
-
   .hero-buttons {
     display: flex;
     gap: 16px;
     flex-wrap: wrap;
   }
-
   /* ===== SECTIONS ===== */
   section { padding: 100px 0; }
-
   .section-header {
     margin-bottom: 60px;
   }
-
   .section-header h2 {
     font-size: clamp(32px, 4vw, 52px);
     margin-bottom: 16px;
     color: var(--text-dark);
   }
-
   .section-header .subtitle {
     font-size: 18px;
     color: var(--text-gray);
     font-weight: 300;
   }
-
   .section-line {
     width: 60px;
     height: 4px;
@@ -251,7 +231,6 @@
     margin-top: 20px;
     border-radius: 2px;
   }
-
   /* ===== WHY US ===== */
   .why-grid {
     display: grid;
@@ -259,16 +238,13 @@
     grid-template-rows: auto auto;
     gap: 24px;
   }
-
   .why-card {
     background: var(--green-light);
     border-radius: 20px;
     padding: 36px;
     transition: transform 0.3s;
   }
-
   .why-card:hover { transform: translateY(-4px); }
-
   .why-card.featured {
     grid-row: 1 / 3;
     background: var(--green-dark);
@@ -278,15 +254,12 @@
     justify-content: space-between;
     padding: 44px;
   }
-
   .why-card h3 {
     font-size: 28px;
     margin-bottom: 16px;
     font-weight: 400;
   }
-
   .why-card.featured h3 { color: #fff; }
-
   .why-card .big-number {
     font-size: 80px;
     font-family: 'Playfair Display', serif;
@@ -294,17 +267,13 @@
     line-height: 1;
     margin: 20px 0;
   }
-
   .why-card.featured .big-number { color: #fff; font-size: 100px; }
-
   .why-card .card-desc {
     font-size: 15px;
     color: var(--text-gray);
     line-height: 1.5;
   }
-
   .why-card.featured .card-desc { color: rgba(255,255,255,0.85); font-size: 16px; }
-
   /* ===== PROJECTS ===== */
   .projects-top {
     display: flex;
@@ -312,19 +281,16 @@
     align-items: flex-end;
     margin-bottom: 50px;
   }
-
   .pagination {
     display: flex;
     align-items: center;
     gap: 12px;
   }
-
   .pagination-text {
     font-size: 15px;
     color: var(--text-gray);
     margin-right: 8px;
   }
-
   .pagination-btn {
     width: 44px;
     height: 44px;
@@ -339,24 +305,20 @@
     font-size: 18px;
     transition: all 0.2s;
   }
-
   .pagination-btn:hover {
     background: var(--green-dark);
     color: #fff;
   }
-
   .projects-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 32px;
   }
-
   .project-card {
     border-radius: 16px;
     overflow: hidden;
     background: #fff;
   }
-
   .img-wrapper {
     position: relative;
     background: #f0f0f0;
@@ -364,8 +326,8 @@
     border-radius: 16px;
     height: 260px;
   }
-
-  .img-wrapper img {
+  .img-wrapper img,
+  .built-img-wrap .img-wrapper img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -374,7 +336,6 @@
     z-index: 2;
     border-radius: 16px;
   }
-
   .placeholder-label {
     position: absolute;
     top: 50%;
@@ -388,7 +349,6 @@
     border-radius: 8px;
     max-width: 90%;
   }
-
   .placeholder-label strong {
     display: block;
     font-family: monospace;
@@ -398,59 +358,49 @@
     cursor: pointer;
     text-decoration: underline;
   }
-
   .placeholder-label span {
     font-size: 11px;
     color: #A6A6A6;
   }
-
   .project-info {
     padding: 24px 0;
   }
-
   .project-top-row {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     margin-bottom: 8px;
   }
-
   .project-name {
     font-size: 28px;
     font-family: 'Playfair Display', serif;
     color: var(--text-dark);
   }
-
   .project-area {
     font-size: 20px;
     font-weight: 600;
     color: var(--green-dark);
   }
-
   .project-beds {
     font-size: 15px;
     color: var(--text-gray);
     margin-bottom: 20px;
   }
-
   .project-divider {
     height: 1px;
     background: var(--border);
     margin-bottom: 20px;
   }
-
   .project-bottom {
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-
   .project-price {
     font-size: 18px;
     font-weight: 600;
     color: var(--green-dark);
   }
-
   .project-bar {
     height: 6px;
     background: var(--green-light);
@@ -458,38 +408,32 @@
     margin-top: 20px;
     overflow: hidden;
   }
-
   .project-bar-fill {
     height: 100%;
     background: var(--green-dark);
     border-radius: 3px;
     width: 60%;
   }
-
   /* ===== MORTGAGE ===== */
   .mortgage {
     background: #fafafa;
   }
-
   .mortgage-grid {
     display: grid;
     grid-template-columns: 1.2fr 1fr;
     gap: 32px;
   }
-
   .calc-card {
     background: #fff;
     border-radius: 24px;
     padding: 40px;
     border: 1px solid var(--border);
   }
-
   .calc-tabs {
     display: flex;
     gap: 8px;
     margin-bottom: 28px;
   }
-
   .calc-tab {
     padding: 10px 24px;
     border-radius: 10px;
@@ -500,13 +444,11 @@
     font-family: 'Inter', sans-serif;
     transition: all 0.2s;
   }
-
   .calc-tab.active {
     background: var(--green-dark);
     color: #fff;
     border-color: var(--green-dark);
   }
-
   .calc-row {
     display: flex;
     justify-content: space-between;
@@ -515,17 +457,14 @@
     flex-wrap: wrap;
     gap: 12px;
   }
-
   .calc-label {
     font-size: 14px;
     color: var(--text-gray);
   }
-
   .kids-selector {
     display: flex;
     gap: 8px;
   }
-
   .kid-btn {
     width: 44px;
     height: 40px;
@@ -537,50 +476,42 @@
     font-family: 'Inter', sans-serif;
     transition: all 0.2s;
   }
-
   .kid-btn.active {
     background: var(--green-dark);
     color: #fff;
     border-color: var(--green-dark);
   }
-
   .calc-field {
     background: var(--green-lighter);
     border-radius: 16px;
     padding: 20px 24px;
     margin-bottom: 16px;
   }
-
   .calc-field-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
   }
-
   .calc-field-label {
     font-size: 13px;
     color: var(--text-gray);
   }
-
   .calc-field-value {
     font-size: 22px;
     font-weight: 500;
     color: var(--text-dark);
   }
-
   .calc-field-range {
     font-size: 12px;
     color: var(--text-gray);
   }
-
   .calc-field-row-bottom {
     display: flex;
     justify-content: space-between;
     font-size: 12px;
     color: var(--text-gray);
   }
-
   input[type="range"] {
     -webkit-appearance: none;
     width: 100%;
@@ -590,7 +521,6 @@
     outline: none;
     margin: 12px 0;
   }
-
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 22px;
@@ -601,7 +531,6 @@
     border: 3px solid #fff;
     box-shadow: 0 2px 6px rgba(0,0,0,0.2);
   }
-
   input[type="range"]::-moz-range-thumb {
     width: 22px;
     height: 22px;
@@ -611,7 +540,12 @@
     border: 3px solid #fff;
     box-shadow: 0 2px 6px rgba(0,0,0,0.2);
   }
-
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+    background: var(--green-light);
+    border-radius: 3px;
+    border: none;
+  }
   .calc-result {
     display: flex;
     justify-content: space-between;
@@ -620,31 +554,26 @@
     flex-wrap: wrap;
     gap: 12px;
   }
-
   .calc-result-label {
     font-size: 14px;
     color: var(--text-gray);
   }
-
   .calc-result-sub {
     font-size: 12px;
     color: var(--text-gray);
     margin-top: 4px;
   }
-
   .calc-result-value {
     font-size: 42px;
     font-family: 'Playfair Display', serif;
     color: var(--green-dark);
     font-weight: 400;
   }
-
-  .calc-result-value span {
+  .calc-result-value span:not(#paymentValue) {
     font-size: 18px;
     color: var(--text-gray);
     font-family: 'Inter', sans-serif;
   }
-
   .calc-submit {
     width: 100%;
     padding: 18px;
@@ -661,16 +590,13 @@
     font-family: 'Inter', sans-serif;
     transition: background 0.2s;
   }
-
   .calc-submit:hover { background: var(--green-darker); }
-
   .calc-note {
     font-size: 12px;
     color: var(--text-gray);
     margin-top: 16px;
     line-height: 1.5;
   }
-
   .mortgage-info {
     background: var(--green-darker);
     border-radius: 24px;
@@ -680,20 +606,17 @@
     flex-direction: column;
     justify-content: space-between;
   }
-
   .mortgage-info h3 {
     font-size: 32px;
     margin-bottom: 16px;
     color: #fff;
   }
-
   .mortgage-info .info-desc {
     font-size: 16px;
     opacity: 0.85;
     margin-bottom: 40px;
     line-height: 1.5;
   }
-
   .mortgage-rate {
     font-size: 96px;
     font-family: 'Playfair Display', serif;
@@ -701,18 +624,15 @@
     line-height: 1;
     margin-bottom: 8px;
   }
-
   .mortgage-rate-label {
     font-size: 14px;
     opacity: 0.75;
     margin-bottom: 40px;
   }
-
   .mortgage-details {
     border-top: 1px solid rgba(255,255,255,0.2);
     padding-top: 24px;
   }
-
   .mortgage-detail-row {
     display: flex;
     justify-content: space-between;
@@ -720,10 +640,8 @@
     padding: 12px 0;
     font-size: 15px;
   }
-
   .mortgage-detail-row span:first-child { opacity: 0.8; }
   .mortgage-detail-row span:last-child { font-weight: 500; }
-
   /* ===== BUILT PROJECTS ===== */
   .built-top {
     display: flex;
@@ -733,14 +651,12 @@
     flex-wrap: wrap;
     gap: 20px;
   }
-
   .filters {
     display: flex;
     gap: 12px;
     margin-top: 24px;
     flex-wrap: wrap;
   }
-
   .filter-btn {
     padding: 12px 24px;
     border-radius: 12px;
@@ -751,47 +667,38 @@
     font-family: 'Inter', sans-serif;
     transition: all 0.2s;
   }
-
   .filter-btn.active {
     background: var(--green-dark);
     color: #fff;
     border-color: var(--green-dark);
   }
-
   .filter-btn:hover:not(.active) {
     border-color: var(--green-dark);
   }
-
   .built-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 32px;
   }
-
   .built-card {
     background: var(--green-lighter);
     border-radius: 20px;
     overflow: hidden;
     transition: transform 0.3s;
   }
-
   .built-card:hover { transform: translateY(-4px); }
-
   .built-img-wrap {
     position: relative;
     height: 320px;
     overflow: hidden;
   }
-
   .built-img-wrap .img-wrapper {
     height: 100%;
     border-radius: 0;
   }
-
   .built-img-wrap .img-wrapper img {
     border-radius: 0;
   }
-
   .built-arrow {
     position: absolute;
     bottom: 20px;
@@ -809,22 +716,19 @@
     color: var(--green-dark);
     font-size: 20px;
     z-index: 4;
+    text-decoration: none;
   }
-
   .built-arrow:hover {
     background: var(--green-dark);
     color: #fff;
   }
-
   .built-info {
     padding: 28px 32px;
   }
-
   .built-info h3 {
     font-size: 26px;
     margin-bottom: 8px;
   }
-
   .built-meta {
     font-size: 14px;
     color: var(--text-gray);
@@ -832,7 +736,6 @@
     align-items: center;
     gap: 8px;
   }
-
   .built-meta::before {
     content: '';
     width: 6px;
@@ -840,27 +743,23 @@
     background: var(--green-dark);
     border-radius: 50%;
   }
-
   /* ===== FOOTER ===== */
   .footer {
     background: var(--green-darker);
     color: #fff;
     padding: 60px 0 30px;
   }
-
   .footer-grid {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 40px;
     margin-bottom: 40px;
   }
-
   .footer h4 {
     font-size: 18px;
     margin-bottom: 20px;
     color: #fff;
   }
-
   .footer a {
     color: rgba(255,255,255,0.75);
     text-decoration: none;
@@ -869,9 +768,7 @@
     font-size: 14px;
     transition: color 0.2s;
   }
-
   .footer a:hover { color: #fff; }
-
   .footer-logo {
     font-size: 22px;
     font-family: 'Inter', sans-serif;
@@ -879,7 +776,6 @@
     letter-spacing: 2px;
     margin-bottom: 12px;
   }
-
   .footer-copy {
     border-top: 1px solid rgba(255,255,255,0.15);
     padding-top: 24px;
@@ -887,7 +783,6 @@
     opacity: 0.6;
     text-align: center;
   }
-
   /* ===== RESPONSIVE ===== */
   @media (max-width: 1024px) {
     .container { padding: 0 24px; }
@@ -898,11 +793,11 @@
     .mortgage-grid { grid-template-columns: 1fr; }
     .footer-grid { grid-template-columns: 1fr 1fr; }
   }
-
   @media (max-width: 768px) {
     .header-inner { height: 70px; }
     .nav { display: none; }
     .header-contacts { display: none; }
+    .header .btn-primary { display: none; }
     .hero { margin-top: 70px; min-height: 500px; }
     section { padding: 60px 0; }
     .why-grid { grid-template-columns: 1fr; }
@@ -915,7 +810,6 @@
     .hero-buttons { flex-direction: column; }
     .btn-large { width: 100%; }
   }
-
   /* ===== MOBILE MENU ===== */
   .burger {
     display: none;
@@ -926,18 +820,15 @@
     border: none;
     padding: 8px;
   }
-
   .burger span {
     width: 24px;
     height: 2px;
     background: var(--text-dark);
     transition: all 0.3s;
   }
-
   @media (max-width: 768px) {
     .burger { display: flex; }
   }
-
   .mobile-menu {
     display: none;
     position: fixed;
@@ -950,19 +841,204 @@
     flex-direction: column;
     gap: 16px;
   }
-
   .mobile-menu.open { display: flex; }
-
   .mobile-menu a {
     text-decoration: none;
     color: var(--text-dark);
     font-size: 18px;
     padding: 8px 0;
   }
+  /* ===== FORM ===== */
+  #form { background: #fafafa; }
+  .form-container {
+    display: flex;
+    gap: 70px;
+    align-items: center;
+  }
+  .form-left { flex: 1; }
+  .form-left h2 {
+    font-size: clamp(38px, 4.5vw, 58px);
+    font-weight: 400;
+    margin-bottom: 6px;
+    color: var(--text-dark);
+  }
+  .form-left h3 {
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 400;
+    color: var(--green-accent);
+    line-height: 1.3;
+    margin-bottom: 22px;
+  }
+  .form-left > p {
+    font-size: 16px;
+    color: var(--text-gray);
+    margin-bottom: 34px;
+    max-width: 440px;
+  }
+  .form-contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text-dark);
+  }
+  .contact-item a { color: var(--text-dark); text-decoration: none; }
+  .contact-item a:hover { color: var(--green-accent); }
+  .contact-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--green-lighter);
+    border: 1px solid var(--green-light);
+    border-radius: 50%;
+    font-size: 18px;
+  }
+  .form-benefits {
+    list-style: none;
+    margin-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .form-benefits li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-dark);
+  }
+  .form-benefits li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green-accent);
+  }
+  .form-phone {
+    border-top: 1px solid var(--border);
+    padding-top: 26px;
+  }
+  .form-phone-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--green-accent);
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+  .form-phone-label {
+    font-size: 13px;
+    color: var(--text-gray);
+  }
+  .form-right {
+    flex: 1;
+    max-width: 540px;
+  }
+  .form-card {
+    background: var(--green-darker);
+    border-radius: 24px;
+    padding: 48px 40px;
+    color: #fff;
+  }
+  .form-card h3 {
+    font-size: 32px;
+    font-weight: 400;
+    margin-bottom: 32px;
+    color: #fff;
+  }
+  .rf-form {
+    display: grid;
+    gap: 18px;
+  }
+  .rf-input {
+    width: 100%;
+    padding: 20px 22px;
+    border: none;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--text-dark);
+    font: inherit;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  .rf-input::placeholder { color: #9aa39d; }
+  .rf-input:focus { outline: 2px solid var(--green-accent); outline-offset: 2px; }
+  .rf-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 6px;
+  }
+  .rf-submit {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    border: none;
+    border-radius: 14px;
+    background: var(--green-light);
+    color: var(--green-darker);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .rf-submit:hover { background: #c3ddcb; }
+  .rf-submit::after { content: '\2192'; font-size: 20px; line-height: 1; }
+  .rf-visit {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 14px;
+    background: transparent;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .rf-visit:hover { border-color: #fff; background: rgba(255,255,255,0.06); }
+  .rf-visit::after { content: '\2192'; font-size: 20px; line-height: 1; }
+  .rf-note {
+    font-size: 14px;
+    color: #fff;
+    min-height: 20px;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .rf-note.error { color: #ffb3b3; }
+  @media (max-width: 900px) {
+    .form-container { flex-direction: column; align-items: stretch; gap: 40px; }
+    .form-right { max-width: none; }
+  }
+  @media (max-width: 768px) {
+    .form-card { padding: 32px 24px; }
+    .form-left h2 { font-size: 34px; }
+    .form-left h3 { font-size: 22px; }
+  }
 </style>
 </head>
 <body>
-
 <!-- HEADER -->
 <header class="header" id="header">
   <div class="container header-inner">
@@ -975,28 +1051,23 @@
       <span class="logo-text">GREYSTONE</span>
       <span class="logo-sub">строительство кирпичных домов</span>
     </a>
-
     <nav class="nav">
       <a href="#projects">Проекты</a>
       <a href="#built">Построенные дома</a>
       <a href="#why">О компании</a>
       <a href="#contacts">Контакты</a>
     </nav>
-
     <div class="header-contacts">
       <a href="#">Telegram</a>
       <a href="#">MAX</a>
       <a href="tel:+70000000000">+7 (___) ___-__-__</a>
     </div>
-
     <a href="#contacts" class="btn btn-primary">Обсудить проект</a>
-
-    <button class="burger" id="burger" aria-label="Меню">
+    <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mobileMenu">
       <span></span><span></span><span></span>
     </button>
   </div>
 </header>
-
 <div class="mobile-menu" id="mobileMenu">
   <a href="#projects">Проекты</a>
   <a href="#built">Построенные дома</a>
@@ -1004,7 +1075,6 @@
   <a href="#contacts">Контакты</a>
   <a href="tel:+70000000000">+7 (___) ___-__-__</a>
 </div>
-
 <!-- HERO -->
 <section class="hero">
   <div class="hero-bg"></div>
@@ -1019,7 +1089,6 @@
     </div>
   </div>
 </section>
-
 <!-- WHY US -->
 <section id="why">
   <div class="container">
@@ -1027,7 +1096,6 @@
       <h2>Почему выбирают GREYSTONE</h2>
       <div class="section-line"></div>
     </div>
-
     <div class="why-grid">
       <div class="why-card featured">
         <div>
@@ -1037,22 +1105,18 @@
         </div>
         <p class="card-desc">Опыт строительства загородных домов</p>
       </div>
-
       <div class="why-card">
         <h3>5 лет<br>гарантии на работы</h3>
         <p class="card-desc">Отвечаем за качество выполненных работ</p>
       </div>
-
       <div class="why-card">
         <h3>Помогаем<br>с ипотекой</h3>
         <p class="card-desc">Штатный брокер сопровождает оформление сделки</p>
       </div>
-
       <div class="why-card">
         <h3>Поможем<br>с планировкой</h3>
         <p class="card-desc">Подберём удобную планировку под вашу семью и образ жизни</p>
       </div>
-
       <div class="why-card">
         <h3>Безопасность<br>расчётов через эскроу</h3>
         <p class="card-desc">Ваши деньги на счёте в банке до завершения строительства</p>
@@ -1060,7 +1124,6 @@
     </div>
   </div>
 </section>
-
 <!-- PROJECTS -->
 <section id="projects" style="background:#fafafa;">
   <div class="container">
@@ -1076,15 +1139,14 @@
         <button class="pagination-btn" aria-label="Вперёд">›</button>
       </div>
     </div>
-
     <div class="projects-grid">
       <div class="project-card">
-        <div class="img-wrapper" data-img="images/project-1.jpg" data-img-id="img_1">
+        <div class="img-wrapper" data-img="images/GS-70.webp" data-img-id="img_1">
           <div class="placeholder-label">
-            <strong data-copy="images/project-1.jpg">project-1.jpg</strong>
+            <strong data-copy="images/GS-70.webp">GS-70.webp</strong>
             <span>Проект GS-70 · 68 м² · 2 спальни</span>
           </div>
-          <img src="images/project-1.jpg" alt="GS-70" loading="lazy" decoding="async">
+          <img src="images/GS-70.webp" alt="GS-70" loading="lazy" decoding="async">
         </div>
         <div class="project-info">
           <div class="project-top-row">
@@ -1100,14 +1162,13 @@
           <div class="project-bar"><div class="project-bar-fill" style="width:60%;"></div></div>
         </div>
       </div>
-
       <div class="project-card">
-        <div class="img-wrapper" data-img="images/project-2.jpg" data-img-id="img_2">
+        <div class="img-wrapper" data-img="images/GS-78.webp" data-img-id="img_2">
           <div class="placeholder-label">
-            <strong data-copy="images/project-2.jpg">project-2.jpg</strong>
+            <strong data-copy="images/GS-78.webp">GS-78.webp</strong>
             <span>Проект GS-78 · 78 м² · 3 спальни</span>
           </div>
-          <img src="images/project-2.jpg" alt="GS-78" loading="lazy" decoding="async">
+          <img src="images/GS-78.webp" alt="GS-78" loading="lazy" decoding="async">
         </div>
         <div class="project-info">
           <div class="project-top-row">
@@ -1123,14 +1184,13 @@
           <div class="project-bar"><div class="project-bar-fill" style="width:70%;"></div></div>
         </div>
       </div>
-
       <div class="project-card">
-        <div class="img-wrapper" data-img="images/project-3.jpg" data-img-id="img_3">
+        <div class="img-wrapper" data-img="images/GS-81.webp" data-img-id="img_3">
           <div class="placeholder-label">
-            <strong data-copy="images/project-3.jpg">project-3.jpg</strong>
+            <strong data-copy="images/GS-81.webp">GS-81.webp</strong>
             <span>Проект GS-81 · 82 м² · 3 спальни</span>
           </div>
-          <img src="images/project-3.jpg" alt="GS-81" loading="lazy" decoding="async">
+          <img src="images/GS-81.webp" alt="GS-81" loading="lazy" decoding="async">
         </div>
         <div class="project-info">
           <div class="project-top-row">
@@ -1149,7 +1209,6 @@
     </div>
   </div>
 </section>
-
 <!-- MORTGAGE -->
 <section id="mortgage" class="mortgage">
   <div class="container">
@@ -1158,7 +1217,6 @@
       <p class="subtitle">Рассчитайте примерный ежемесячный платёж до выбора проекта.</p>
       <div class="section-line"></div>
     </div>
-
     <div class="mortgage-grid">
       <div class="calc-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:16px;">
@@ -1168,7 +1226,6 @@
             <button class="calc-tab" data-type="regular">Обычная</button>
           </div>
         </div>
-
         <div class="calc-row">
           <span class="calc-label">Количество детей</span>
           <div class="kids-selector">
@@ -1178,45 +1235,41 @@
             <button class="kid-btn" data-kids="3">3+</button>
           </div>
         </div>
-
         <div class="calc-field">
           <div class="calc-field-row">
             <span class="calc-field-label">Стоимость дома</span>
             <span class="calc-field-value" id="priceValue">8,5 млн ₽</span>
           </div>
-          <input type="range" id="priceRange" min="3000000" max="30000000" value="8500000" step="100000">
+          <input type="range" aria-label="Стоимость дома" id="priceRange" min="3000000" max="30000000" value="8500000" step="100000">
           <div class="calc-field-row-bottom">
             <span></span>
             <span class="calc-field-range">3–30 млн ₽</span>
           </div>
         </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="calc-two-columns" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
           <div class="calc-field">
             <div class="calc-field-row">
               <span class="calc-field-label">Первоначальный взнос</span>
             </div>
             <div class="calc-field-value" id="downValue" style="font-size:18px;">1 708 500 ₽</div>
-            <input type="range" id="downRange" min="20.1" max="50" value="20.1" step="0.1">
+            <input type="range" aria-label="Первоначальный взнос в процентах" id="downRange" min="20.1" max="50" value="20.1" step="0.1">
             <div class="calc-field-row-bottom">
               <span></span>
               <span class="calc-field-range">20,1–50%</span>
             </div>
           </div>
-
           <div class="calc-field">
             <div class="calc-field-row">
               <span class="calc-field-label">Срок кредита</span>
             </div>
             <div class="calc-field-value" id="termValue" style="font-size:18px;">20 лет</div>
-            <input type="range" id="termRange" min="5" max="30" value="20" step="1">
+            <input type="range" aria-label="Срок кредита в годах" id="termRange" min="5" max="30" value="20" step="1">
             <div class="calc-field-row-bottom">
               <span></span>
               <span class="calc-field-range">5–30 лет</span>
             </div>
           </div>
         </div>
-
         <div class="calc-result">
           <div>
             <div class="calc-result-label">Примерный платёж в месяц</div>
@@ -1224,15 +1277,12 @@
           </div>
           <div class="calc-result-value"><span id="paymentValue">48 700</span> <span>₽/мес.</span></div>
         </div>
-
         <button class="calc-submit">
           <span>Подобрать платёж</span>
           <span>→</span>
         </button>
-
         <p class="calc-note">Пример при ставке 6% на всю сумму. При превышении лимита условия и платёж меняются.</p>
       </div>
-
       <div class="mortgage-info">
         <div>
           <h3>Семейная ипотека</h3>
@@ -1254,7 +1304,6 @@
     </div>
   </div>
 </section>
-
 <!-- BUILT PROJECTS -->
 <section id="built">
   <div class="container">
@@ -1271,35 +1320,33 @@
       </div>
       <a href="#projects" class="btn btn-primary">Подобрать проект →</a>
     </div>
-
     <div class="built-grid">
       <div class="built-card" data-type="one">
         <div class="built-img-wrap">
-          <div class="img-wrapper" data-img="images/built-1.jpg" data-img-id="img_4">
+          <div class="img-wrapper" data-img="images/built-1.webp" data-img-id="img_4">
             <div class="placeholder-label">
-              <strong data-copy="images/built-1.jpg">built-1.jpg</strong>
+              <strong data-copy="images/built-1.webp">built-1.webp</strong>
               <span>Сапуголи · Казань · 1 этаж</span>
             </div>
-            <img src="images/built-1.jpg" alt="Сапуголи" loading="lazy" decoding="async">
+            <img src="images/built-1.webp" alt="Сапуголи" loading="lazy" decoding="async">
           </div>
-          <div class="built-arrow">→</div>
+          <a href="#" class="built-arrow" aria-label="Подробнее">→</a>
         </div>
         <div class="built-info">
           <h3>Сапуголи</h3>
           <div class="built-meta">Казань · 1 этаж</div>
         </div>
       </div>
-
       <div class="built-card" data-type="two">
         <div class="built-img-wrap">
-          <div class="img-wrapper" data-img="images/built-2.jpg" data-img-id="img_5">
+          <div class="img-wrapper" data-img="images/built-2.webp" data-img-id="img_5">
             <div class="placeholder-label">
-              <strong data-copy="images/built-2.jpg">built-2.jpg</strong>
+              <strong data-copy="images/built-2.webp">built-2.webp</strong>
               <span>Двухэтажный дом · Казань · 2 этажа · 162 м²</span>
             </div>
-            <img src="images/built-2.jpg" alt="Двухэтажный дом" loading="lazy" decoding="async">
+            <img src="images/built-2.webp" alt="Двухэтажный дом" loading="lazy" decoding="async">
           </div>
-          <div class="built-arrow">→</div>
+          <a href="#" class="built-arrow" aria-label="Подробнее">→</a>
         </div>
         <div class="built-info">
           <h3>Двухэтажный дом 162 м²</h3>
@@ -1309,7 +1356,48 @@
     </div>
   </div>
 </section>
-
+<!-- FORM -->
+<section id="form">
+  <div class="container">
+    <div class="form-container">
+      <!-- Левая колонка: текст и контакты -->
+      <div class="form-left">
+        <h2>Остались вопросы?</h2>
+        <h3>Приглашаем в офис<br>или на онлайн-встречу</h3>
+        <p>За чашкой чая обсудим ваш будущий дом. Оставьте имя и телефон, чтобы договориться о встрече.</p>
+        <div class="form-contacts">
+          <div class="contact-item">
+            <span class="contact-icon">📍</span>
+            <span>Казань, [адрес офиса]</span>
+          </div>
+        </div>
+        <ul class="form-benefits">
+          <li>Проекты и планировки</li>
+          <li>Смета по вашему участку</li>
+        </ul>
+        <div class="form-phone">
+          <div class="form-phone-value">+7 (___) ___-__-__</div>
+          <div class="form-phone-label">Телефон GREYSTONE</div>
+        </div>
+      </div>
+      <!-- Правая колонка: карточка формы -->
+      <div class="form-right">
+        <div class="form-card">
+          <h3>Записаться на встречу</h3>
+          <form class="rf-form" novalidate>
+            <input type="text" class="rf-input" name="name" aria-label="Имя" placeholder="Имя" required autocomplete="name">
+            <input type="tel" class="rf-input" name="phone" aria-label="Телефон" placeholder="Телефон" required autocomplete="tel" inputmode="tel">
+            <div class="rf-actions">
+              <button type="submit" class="rf-submit">Записаться в офис</button>
+              <button type="button" class="rf-visit">Приехать на стройку</button>
+            </div>
+            <p class="rf-note" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 <!-- FOOTER -->
 <footer class="footer" id="contacts">
   <div class="container">
@@ -1339,29 +1427,39 @@
       </div>
     </div>
     <div class="footer-copy">
-      © 2026 GREYSTONE. Все права защищены.
+      © <span id="currentYear">2026</span> GREYSTONE. Все права защищены.
     </div>
   </div>
 </footer>
-
 <script>
   // Header scroll
   const header = document.getElementById('header');
   window.addEventListener('scroll', () => {
     header.classList.toggle('scrolled', window.scrollY > 20);
   });
-
   // Burger menu
   const burger = document.getElementById('burger');
   const mobileMenu = document.getElementById('mobileMenu');
+  function closeMenu() {
+    mobileMenu.classList.remove('open');
+    burger.setAttribute('aria-expanded', 'false');
+  }
   burger.addEventListener('click', () => {
-    mobileMenu.classList.toggle('open');
+    const open = mobileMenu.classList.toggle('open');
+    burger.setAttribute('aria-expanded', String(open));
   });
-
   mobileMenu.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    a.addEventListener('click', closeMenu);
   });
-
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+      closeMenu();
+      burger.focus();
+    }
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) closeMenu();
+  });
   // Mortgage calculator
   const priceRange = document.getElementById('priceRange');
   const downRange = document.getElementById('downRange');
@@ -1371,47 +1469,47 @@
   const termValue = document.getElementById('termValue');
   const paymentValue = document.getElementById('paymentValue');
   const resultSub = document.getElementById('resultSub');
-
   let currentRate = 6;
   let currentType = 'family';
-
   function formatMoney(n) {
-    return Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ');
+    return Math.round(n).toLocaleString('ru-RU');
   }
-
   function formatPrice(n) {
     if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.', ',') + ' млн ₽';
     return formatMoney(n) + ' ₽';
   }
-
+  function pluralYears(n) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return n + ' год';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return n + ' года';
+    return n + ' лет';
+  }
   function calcPayment() {
     const price = parseFloat(priceRange.value);
     const downPct = parseFloat(downRange.value);
     const termYears = parseInt(termRange.value);
-
     const downPayment = price * downPct / 100;
     const loanAmount = price - downPayment;
     const monthlyRate = currentRate / 100 / 12;
     const months = termYears * 12;
-
     let payment;
     if (monthlyRate === 0) {
       payment = loanAmount / months;
     } else {
       payment = loanAmount * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
     }
-
     priceValue.textContent = formatPrice(price);
     downValue.textContent = formatMoney(downPayment) + ' ₽';
-    termValue.textContent = termYears + (termYears === 1 ? ' год' : termYears < 5 ? ' года' : ' лет');
+    termValue.textContent = pluralYears(termYears);
     paymentValue.textContent = formatMoney(payment);
-    resultSub.textContent = currentRate + '% · взнос ' + downPct.toFixed(1).replace('.', ',') + '% · ' + termYears + ' лет';
+    resultSub.textContent = currentRate + '% · взнос ' + downPct.toFixed(1).replace('.', ',') + '% · ' + pluralYears(termYears);
+    document.querySelector('.calc-note').textContent = currentType === 'family'
+      ? 'Демонстрационный расчёт при ставке 6% на всю сумму. ' + (loanAmount > 6000000 ? 'Сумма кредита превышает указанный лимит 6 млн ₽: реальные условия и платёж будут отличаться. ' : '') + 'Право на программу и условия уточняются в банке; количество детей само по себе не определяет доступность программы.'
+      : 'Демонстрационный расчёт при условной ставке 18%. Реальные условия уточняются в банке.';
   }
-
   priceRange.addEventListener('input', calcPayment);
   downRange.addEventListener('input', calcPayment);
   termRange.addEventListener('input', calcPayment);
-
   // Tabs
   document.querySelectorAll('.calc-tab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -1419,10 +1517,15 @@
       tab.classList.add('active');
       currentType = tab.dataset.type;
       currentRate = currentType === 'family' ? 6 : 18;
+      const family = currentType === 'family';
+      document.querySelector('.mortgage-info h3').textContent = family ? 'Семейная ипотека' : 'Обычная ипотека';
+      document.querySelector('.mortgage-info .info-desc').textContent = family ? 'Программа для семей с детьми на строительство частного дома.' : 'Демонстрационный расчёт по обычной ипотеке. Условия уточняются в банке.';
+      document.querySelector('.mortgage-rate').textContent = currentRate + '%';
+      document.querySelector('.mortgage-details').hidden = !family;
+      document.querySelector('.kids-selector').closest('.calc-row').hidden = !family;
       calcPayment();
     });
   });
-
   // Kids selector
   document.querySelectorAll('.kid-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1430,7 +1533,6 @@
       btn.classList.add('active');
     });
   });
-
   // Filters
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1446,21 +1548,28 @@
       });
     });
   });
-
-  // Скрытие заглушки при загрузке фото
+  // Скрытие заглушки при загрузке фото + возврат заглушки при ошибке
   document.querySelectorAll('.img-wrapper img').forEach(img => {
     const hidePlaceholder = () => {
       const placeholder = img.parentElement.querySelector('.placeholder-label');
       if (placeholder) placeholder.style.display = 'none';
     };
-    if (img.complete && img.naturalHeight !== 0) {
-      hidePlaceholder();
+    const showPlaceholder = () => {
+      const placeholder = img.parentElement.querySelector('.placeholder-label');
+      if (placeholder) placeholder.style.display = '';
+    };
+    if (img.complete) {
+      if (img.naturalHeight !== 0) {
+        hidePlaceholder();
+      } else {
+        showPlaceholder();
+      }
     } else {
       img.addEventListener('load', hidePlaceholder);
+      img.addEventListener('error', showPlaceholder);
     }
   });
-
-  // Копирование имени файла (с защитой от race condition)
+  // Копирование имени файла
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text);
@@ -1473,14 +1582,13 @@
         document.body.appendChild(ta);
         ta.select();
         try {
-          document.execCommand('copy');
-          resolve();
+          if (document.execCommand('copy')) resolve();
+          else reject(new Error('Копирование недоступно')); 
         } catch (e) { reject(e); }
         document.body.removeChild(ta);
       });
     }
   }
-
   document.querySelectorAll('.placeholder-label strong').forEach(el => {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1489,13 +1597,66 @@
       copyText(fileName).then(() => {
         el.textContent = 'Скопировано!';
         setTimeout(() => { el.textContent = original; }, 1500);
+      }).catch(() => {
+        el.textContent = 'Не удалось скопировать';
+        setTimeout(() => { el.textContent = original; }, 1500);
       });
     });
   });
-
+  // В макете доступны только три проекта: не показываем неработающую пагинацию.
+  const projectCount = document.querySelectorAll('.project-card').length;
+  document.querySelector('#projects .subtitle').textContent = projectCount + ' проекта для загородной жизни';
+  document.querySelector('.pagination-text').textContent = '1–' + projectCount + ' из ' + projectCount;
+  document.querySelectorAll('.pagination-btn').forEach(btn => {
+    btn.disabled = true;
+    btn.title = 'Остальные проекты пока не добавлены';
+  });
+  document.querySelector('.calc-submit').addEventListener('click', () => {
+    document.getElementById('form').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    formNote.textContent = 'Отправка заявок пока не подключена. Это демонстрационная форма.';
+    form.querySelector('[name="name"]').focus({ preventScroll: true });
+  });
   // Init
   calcPayment();
+  // Динамический год в футере
+  document.getElementById('currentYear').textContent = new Date().getFullYear();
+  // ===== FORM: заявка =====
+  const form = document.querySelector('.rf-form');
+  const formNote = document.querySelector('.rf-note');
+  if (form && formNote) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      formNote.classList.remove('error');
+      formNote.textContent = '';
+      const phone = form.querySelector('[name="phone"]');
+      const name = form.querySelector('[name="name"]');
+      const phoneDigits = (phone.value || '').replace(/[^\d]/g, '');
+      if (!name.value.trim()) {
+        formNote.classList.add('error');
+        formNote.textContent = 'Пожалуйста, укажите имя.';
+        name.focus();
+        return;
+      }
+      if (!/^\d{10,15}$/.test(phoneDigits)) {
+        formNote.classList.add('error');
+        formNote.textContent = 'Введите телефон полностью.';
+        phone.focus();
+        return;
+      }
+      formNote.textContent = 'Демонстрационная форма: данные проверены, но не отправлены. Отправка заявок пока не подключена.';
+    });
+    // Обработчик для кнопки "Приехать на стройку"
+    const visitBtn = form.querySelector('.rf-visit');
+    if (visitBtn) {
+      visitBtn.addEventListener('click', () => {
+        formNote.classList.remove('error');
+        formNote.textContent = 'Свяжитесь с нами по телефону для записи на стройку.';
+      });
+    }
+  }
 </script>
-
 </body>
 </html>
+
+
+                    
