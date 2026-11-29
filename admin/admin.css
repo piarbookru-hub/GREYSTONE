@@ -244,3 +244,22 @@ button:focus-visible, a:focus-visible { outline: 2px solid #F40009; outline-offs
 .file-item .fi-btn.danger:hover { border-color: #ff4444; color: #ff4444; }
 
 @media (prefers-reduced-motion: reduce) { .status-bar.show { animation: none; } .edit-panel, .btn, .toolbar-btn, .modal-overlay.show { transition: none; animation: none; } }
+/* Универсальная адаптация интерфейса */
+.link-section input[type="text"] { width:100%; padding:10px 12px; background:#0f0f0f; border:1px solid #333; border-radius:6px; color:#fff; font:inherit; }
+.link-section input:focus-visible { outline:2px solid #F40009; outline-offset:2px; }
+.editor-app[inert] { opacity:.7; cursor:progress; }
+@media (max-width:600px) {
+ .editor-toolbar { padding:8px; gap:6px; max-height:45dvh; overflow:auto; }
+ .toolbar-btn { padding:8px; }
+ .repos-dropdown { min-width:0; width:min(340px,90vw); }
+ .address-row { flex-wrap:wrap; }
+ .address-bar { flex-basis:100%; }
+ .login-card,.setup-card { padding:24px 18px; }
+ .edit-panel { padding:12px 12px 0; max-height:85dvh; }
+ .status-bar { left:12px; right:12px; max-width:none; }
+ .modal-overlay { padding:10px; }
+ .modal-actions,.history-item { flex-wrap:wrap; }
+ .hint-banner { font-size:11px; }
+ .btn-group { flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion:reduce) { .spinner { animation:none; } }

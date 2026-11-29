@@ -8,7 +8,9 @@ if (typeof CMS_CONFIG === 'undefined') {
 const LINK_COLORS = { inherit: null, brown: '#8B4513', lightbrown: '#CD853F' };
 const XHTML_NS = 'http://www.w3.org/1999/xhtml';
 
-const PREVIEW_SANDBOX = 'allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox';
+// DOM доступен редактору; скрипты сайта изолированы от токена.
+const PREVIEW_SANDBOX = 'allow-same-origin';
+let saving = false;
 const VIEW_SANDBOX = 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox';
 
 const FILES_FOLDER = 'files';
@@ -511,7 +513,7 @@ function markUnsaved() {
 }
 
 // ===== НОВОЕ: Автоповтор при 409 =====
-async function ghWithRetry(url, opts = {}, retries = 1) {
+async function ghWithRetry(url, opts = {}, retries = 0) {
     try {
         return await gh(url, opts);
     } catch (e) {
@@ -675,6 +677,7 @@ async function checkToken() {
 
 async function login() {
     const t = $('tokenInput').value.trim();
+    $('loginError').classList.remove('show');
     if (!t) return;
     const btn = $('loginBtn');
     btn.disabled = true; btn.textContent = 'Проверка...';
@@ -682,7 +685,8 @@ async function login() {
     try {
         await gh('https://api.github.com/user');
         ss.set('gh_token', t);
-        enterApp();
+        $('tokenInput').value = '';
+        await enterApp();
     } catch (e) {
         token = null;
         const i = interpretError(e.status, e.body);
@@ -760,6 +764,10 @@ function showEditor() {
 
 function buildPreviewHtml(text) {
     const d = new DOMParser().parseFromString(text, 'text/html');
+    d.querySelectorAll('script, iframe, object, embed').forEach(n => n.remove());
+    d.querySelectorAll('*').forEach(el => Array.from(el.attributes).forEach(a => {
+        if (/^on/i.test(a.name) || a.name.toLowerCase() === 'srcdoc') el.removeAttribute(a.name);
+    }));
     d.querySelectorAll('meta[http-equiv="refresh" i]').forEach(n => n.remove());
     d.querySelectorAll('base').forEach(b => b.remove());
     const base = d.createElement('base');
@@ -1040,6 +1048,23 @@ function hookIframe() {
         showStatus('Нет доступа к превью (sandbox)', 'error');
         return;
     }
+    // Восстановление оставшихся правок в превью после обновления/отмены.
+    Object.entries(pending).forEach(([k, p]) => {
+        if (p.type === 'text') {
+            const el = d.querySelector(`[data-edit="${CSS.escape(k.slice(2))}"]`);
+            if (el) {
+                el.textContent = keepWs(el.textContent, p.value);
+                if (p.linkChanged) applyLinkToText(d, el, p.link || '', p.keepColor, p.linkColor, p.linkTarget, p.fileNew || undefined);
+            }
+        } else if (p.type === 'image') {
+            findImgTargets(d, p.key || k.slice(2), p.path).forEach(t => {
+                const img = t.tagName === 'IMG' ? t : t.querySelector('img');
+                if (img && p.data) { img.removeAttribute('srcset'); img.src = p.data; }
+                if (img && p.alt !== undefined) img.alt = p.alt;
+                if (p.linkChanged) applyLinkToImage(d, t, p.link, p.linkTarget);
+            });
+        }
+    });
     // НОВОЕ: добавлен data-cms-active стиль
     const st = d.createElement('style');
     st.textContent = `
@@ -1119,7 +1144,10 @@ function hookIframe() {
 
 // ===== Горячие клавиши: Esc, Ctrl+L, Ctrl+S, Ctrl+Enter =====
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && $('editPanel').classList.contains('active')) closePanel();
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.show').forEach(el => closeModal(el.id));
+        if ($('editPanel').classList.contains('active')) closePanel();
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l' && $('editorApp').classList.contains('active')) {
         e.preventDefault();
         const inp = $('addressInput');
@@ -1329,6 +1357,9 @@ function processHtml(html) {
     let textCounter = 0;
     const SKIP_TAGS = new Set(['script', 'style', 'title', 'meta', 'noscript', 'input', 'textarea', 'select', 'option', 'head', 'link', 'template']);
     const extra = (CMS_CONFIG.extraEditableSelectors || []).concat('[data-editable]').join(', ');
+    const ignored = (CMS_CONFIG.ignoredSelectors || []).join(', ');
+    const ignoredNodes = new Set();
+    if (ignored) { try { doc.querySelectorAll(ignored).forEach(el => ignoredNodes.add(el)); } catch {} }
     const forced = new Set();
     try { doc.querySelectorAll(extra).forEach(el => forced.add(el)); } catch {}
 
@@ -1337,9 +1368,10 @@ function processHtml(html) {
             const parent = node.parentElement;
             if (!parent) return NodeFilter.FILTER_REJECT;
             if (parent.namespaceURI !== XHTML_NS) return NodeFilter.FILTER_REJECT;
-            if (parent.closest('svg, math, script, style, textarea, select, noscript, template')) return NodeFilter.FILTER_REJECT;
+            if (parent.closest('svg, math, script, style, textarea, select, noscript, template, [data-cms-ignore], [contenteditable="true"]')) return NodeFilter.FILTER_REJECT;
             if (!forced.has(parent) && SKIP_TAGS.has(parent.tagName.toLowerCase())) return NodeFilter.FILTER_REJECT;
-            if (parent.hasAttribute('data-edit')) return NodeFilter.FILTER_REJECT;
+            if (parent.closest('[data-edit]')) return NodeFilter.FILTER_REJECT;
+            if ([...ignoredNodes].some(el => el.contains(parent))) return NodeFilter.FILTER_REJECT;
             const text = node.textContent;
             if (!text || !text.trim()) return NodeFilter.FILTER_REJECT;
             return /[\p{L}\p{N}]/u.test(text) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
@@ -1564,7 +1596,7 @@ function compressImage(file, maxWidth = IMG_MAX_WIDTH, quality = IMG_QUALITY) {
                 ctx.imageSmoothingEnabled = true;
                 ctx.imageSmoothingQuality = 'high';
                 ctx.drawImage(img, 0, 0, width, height);
-                const mime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                const mime = file.type === 'image/webp' ? 'image/webp' : file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
                 const dataUrl = canvas.toDataURL(mime, quality);
                 const origKB = Math.round(file.size / 1024);
                 const newKB = Math.round((dataUrl.length * 3 / 4) / 1024);
@@ -1597,7 +1629,7 @@ async function openText(key, value) {
             <div class="file-slot-box ok" id="fileSlotInfo">Проверяю папку ${FILES_FOLDER}/…</div>
             <label class="file-upload" id="docUploadLabel">
                 <i class="fas fa-file-upload"></i>
-                <div class="upload-text"><strong>Прикрепить файл</strong><br><small>Любой формат, до 1 МБ. Файл уйдёт в папку ${FILES_FOLDER}/</small></div>
+                <div class="upload-text"><strong>Прикрепить файл</strong><br><small>Разрешённые документы из config.js, до 1 МБ. Файл уйдёт в папку ${FILES_FOLDER}/</small></div>
                 <input type="file" id="docFileInput">
             </label>
             <div id="filePreview" style="margin-top:8px;"></div>
@@ -1666,11 +1698,13 @@ async function handleDocFile(file, linkData) {
     }
     const m = file.name.match(/\.([^.]+)$/);
     const ext = m ? m[1].toLowerCase() : '';
-    if (ext && BLOCKED_EXTS.includes(ext)) {
+    const allowed = CMS_CONFIG.allowedDocumentExtensions || ['pdf', 'txt', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip'];
+    if (!allowed.includes(ext) || BLOCKED_EXTS.includes(ext)) {
         return showStatus('Формат .' + ext + ' запрещён (исполняемые файлы)', 'error');
     }
     const slotNames = await listSlotFiles();
-    const names = slotNames.concat(sessionFileNames);
+    const names = [...new Set(slotNames.concat(sessionFileNames))];
+    if (!linkData.fileName && names.length >= MAX_FILES) return showStatus('Лимит вложений исчерпан.', 'error');
     const newName = buildSlotName(nextSlotNumber(names), file.name);
     const rd = new FileReader();
     rd.onload = ev => {
@@ -1689,7 +1723,7 @@ function openImage(path, src, imgId) {
     editKey = imgId || path;
     editImagePath = path;
     pendingImg = null;
-    openPanel('Замена изображения', path);
+    openPanel('Замена изображения', editKey);
     const imgLinkData = readImageLink(editKey, path);
     editOrigImg = imgLinkData;
 
@@ -1767,6 +1801,9 @@ async function handleImageFile(file) {
         if (sizeBytes > 2 * 1024 * 1024) {
             return showStatus('Даже после сжатия файл больше 2 МБ', 'error');
         }
+        const expected = ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', bmp: 'image/bmp', ico: 'image/x-icon' })[(editImagePath.split('.').pop() || '').toLowerCase()];
+        const actual = compressed.slice(5, compressed.indexOf(';'));
+        if (expected && actual !== expected && !(expected === 'image/x-icon' && actual === 'image/vnd.microsoft.icon')) return showStatus('Формат замены должен совпадать с текущим файлом: ' + expected, 'error');
         pendingImg = compressed;
         const origKB = Math.round(file.size / 1024);
         const newKB = Math.round(sizeBytes / 1024);
@@ -1814,6 +1851,7 @@ function setupDropZone(zone, onFile) {
 }
 
 function applyEdit() {
+    if (saving) return;
     let d = null;
     try { d = $('siteIframe').contentDocument; } catch {}
 
@@ -1833,6 +1871,7 @@ function applyEdit() {
         const prev = pending['t:' + editKey];
         const changed = linkUrl !== o.url || (!!linkUrl && (linkColor !== o.linkColor || linkTarget !== o.linkTarget));
         const linkChanged = changed || !!fileData || !!deleteOld || !!(prev && prev.linkChanged);
+        if (prev && prev._needsReupload && !fileData) return showStatus('Повторно выберите документ или отмените правку.', 'error');
         pending['t:' + editKey] = {
             type: 'text', value: v, link: linkUrl, keepColor, linkColor, linkTarget, linkChanged,
             fileNew: fileNew || (prev && prev.fileNew) || null,
@@ -1861,6 +1900,7 @@ function applyEdit() {
         const changed = imgLinkUrl !== o.url || (!!imgLinkUrl && imgLinkTarget !== o.linkTarget) || imgAlt !== (o.alt || '');
         const linkChanged = changed || !!(prev && prev.linkChanged);
         const data = pendingImg || (prev && prev.data) || null;
+        if (prev && prev._needsReupload && !data) return showStatus('Повторно выберите изображение или отмените правку.', 'error');
         if (!data && !linkChanged) return showStatus('Выберите файл или измените ссылку/alt', 'error');
         const path = editImagePath || editKey;
         pending['i:' + editKey] = { type: 'image', data, path, key: editKey, link: imgLinkUrl, linkTarget: imgLinkTarget, linkChanged, alt: imgAlt };
@@ -1904,10 +1944,14 @@ function closePanel() {
 }
 
 async function saveAll() {
+    if (saving) return;
+    if (Object.values(pending).some(p => p._needsReupload)) return showStatus('Повторно загрузите вложения черновика или отмените соответствующие правки.', 'error');
     const keys = Object.keys(pending);
     if (!keys.length) return showStatus('Нет изменений для сохранения', 'info');
+    saving = true;
     const btn = $('saveBtn');
     btn.disabled = true;
+    $('editorApp').inert = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
     const done = [], failed = [];
     try {
@@ -2014,6 +2058,8 @@ async function saveAll() {
         showStatus(`✗ ${i.title}. ${i.fix}`, 'error');
     } finally {
         btn.disabled = false;
+        saving = false;
+        $('editorApp').inert = false;
         btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Сохранить в GitHub';
     }
 }
@@ -2051,6 +2097,7 @@ function savePendingDraft() {
 function loadPendingDraft() {
     try {
         const raw = ls.get(draftKey());
+        pending = {};
         if (!raw) return;
         const loaded = JSON.parse(raw);
         let count = 0;
@@ -2096,7 +2143,7 @@ $('hintCloseBtn').addEventListener('click', () => {
 });
 
 // ===== НОВОЕ: Модальные окна (универсальные) =====
-function openModal(id) { $(id).classList.add('show'); }
+function openModal(id) { $(id).classList.add('show'); $(id).setAttribute('role', 'dialog'); $(id).setAttribute('aria-modal', 'true'); }
 function closeModal(id) { $(id).classList.remove('show'); }
 document.querySelectorAll('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.close));
@@ -2161,7 +2208,7 @@ $('historyBtn').addEventListener('click', async () => {
     $('historyFileName').textContent = currentFile;
     $('historyList').innerHTML = '<p style="color:#888;padding:20px;text-align:center;"><i class="fas fa-spinner fa-spin"></i> Загрузка...</p>';
     try {
-        const r = await (await gh(`${API}/commits?path=${encPath(currentFile)}&per_page=30`)).json();
+        const r = await (await gh(`${API}/commits?sha=${encodeURIComponent(currentBranch)}&path=${encPath(currentFile)}&per_page=30`)).json();
         const list = $('historyList');
         list.innerHTML = '';
         if (!Array.isArray(r) || r.length === 0) {
@@ -2247,7 +2294,8 @@ function renderPendingList() {
             delete pending[k];
             markUnsaved();
             renderPendingList();
-            showStatus('Правка отменена', 'info');
+            showStatus('Правка отменена; превью обновляется', 'info');
+            loadSite();
         });
         list.appendChild(item);
     });
