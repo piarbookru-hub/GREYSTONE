@@ -8,8 +8,10 @@ if (typeof CMS_CONFIG === 'undefined') {
 const LINK_COLORS = { inherit: null, brown: '#8B4513', lightbrown: '#CD853F' };
 const XHTML_NS = 'http://www.w3.org/1999/xhtml';
 
-// DOM доступен редактору; скрипты сайта изолированы от токена.
-const PREVIEW_SANDBOX = 'allow-same-origin';
+// Режим разработки: выполнять только доверенный код сайта.
+const PREVIEW_SANDBOX = CMS_CONFIG.previewScripts === true
+    ? 'allow-same-origin allow-scripts'
+    : 'allow-same-origin';
 let saving = false;
 const VIEW_SANDBOX = 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox';
 
@@ -35,8 +37,7 @@ let ls, ss;
 try { ls = mkStore(localStorage); } catch { ls = { get: () => null, set() {}, del() {} }; }
 try { ss = mkStore(sessionStorage); } catch { ss = { get: () => null, set() {}, del() {} }; }
 
-ls.del('gh_token');
-let token = ss.get('gh_token');
+let token = ss.get('gh_token') || ls.get('gh_token');
 let pending = {};
 let editKind = null, editKey = null, editImagePath = null, pendingImg = null, statusTimer = null, lastFocus = null;
 let editOrigText = null, editOrigImg = null;
@@ -685,6 +686,7 @@ async function login() {
     try {
         await gh('https://api.github.com/user');
         ss.set('gh_token', t);
+        ls.set('gh_token', t);
         $('tokenInput').value = '';
         await enterApp();
     } catch (e) {
@@ -739,6 +741,8 @@ async function enterApp() {
 function logout() {
     if (Object.keys(pending).length && !confirm('Есть несохранённые изменения. Выйти?')) return;
     ss.del('gh_token');
+    ls.del('gh_token');
+    token = null;
     ls.del('cms_currentFile');
     ls.del('cms_currentOwner');
     ls.del('cms_currentRepo');
@@ -764,10 +768,12 @@ function showEditor() {
 
 function buildPreviewHtml(text) {
     const d = new DOMParser().parseFromString(text, 'text/html');
-    d.querySelectorAll('script, iframe, object, embed').forEach(n => n.remove());
-    d.querySelectorAll('*').forEach(el => Array.from(el.attributes).forEach(a => {
-        if (/^on/i.test(a.name) || a.name.toLowerCase() === 'srcdoc') el.removeAttribute(a.name);
-    }));
+    if (CMS_CONFIG.previewScripts !== true) {
+        d.querySelectorAll('script, iframe, object, embed').forEach(n => n.remove());
+        d.querySelectorAll('*').forEach(el => Array.from(el.attributes).forEach(a => {
+            if (/^on/i.test(a.name) || a.name.toLowerCase() === 'srcdoc') el.removeAttribute(a.name);
+        }));
+    }
     d.querySelectorAll('meta[http-equiv="refresh" i]').forEach(n => n.remove());
     d.querySelectorAll('base').forEach(b => b.remove());
     const base = d.createElement('base');
