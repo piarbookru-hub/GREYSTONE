@@ -37,7 +37,8 @@ let ls, ss;
 try { ls = mkStore(localStorage); } catch { ls = { get: () => null, set() {}, del() {} }; }
 try { ss = mkStore(sessionStorage); } catch { ss = { get: () => null, set() {}, del() {} }; }
 
-let token = ss.get('gh_token') || ls.get('gh_token');
+ls.del('gh_token');
+let token = ss.get('gh_token');
 let pending = {};
 let editKind = null, editKey = null, editImagePath = null, pendingImg = null, statusTimer = null, lastFocus = null;
 let editOrigText = null, editOrigImg = null;
@@ -686,7 +687,6 @@ async function login() {
     try {
         await gh('https://api.github.com/user');
         ss.set('gh_token', t);
-        ls.set('gh_token', t);
         $('tokenInput').value = '';
         await enterApp();
     } catch (e) {
@@ -741,22 +741,11 @@ async function enterApp() {
 function logout() {
     if (Object.keys(pending).length && !confirm('Есть несохранённые изменения. Выйти?')) return;
     ss.del('gh_token');
-    // Постоянно сохранённый токен оставляем в localStorage.
-    token = null;
     ls.del('cms_currentFile');
     ls.del('cms_currentOwner');
     ls.del('cms_currentRepo');
     clearPendingDraft();
-    pending = {};
-    $('editorApp').classList.remove('active');
-    $('loginScreen').style.display = 'flex';
-    $('tokenInput').value = ls.get('gh_token') || '';
-    $('loginBtn').disabled = false;
-    $('loginBtn').textContent = 'Войти';
-    closePanel();
-    document.querySelectorAll('.modal-overlay.show').forEach(el => closeModal(el.id));
-    $('siteIframe').removeAttribute('srcdoc');
-    $('siteIframe').src = 'about:blank';
+    location.reload();
 }
 
 function showSetup() {
