@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head>
 <meta charset="UTF-8">
-<meta name="cms-deploy-id" content="dmx3f69ymmpb4dt">
+<meta name="cms-deploy-id" content="dmx3egph5utu4jl">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GREYSTONE — Строительство кирпичных домов в Казани и Татарстане</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -21,7 +21,38 @@
   }
   [hidden] { display: none !important; }
   .pagination-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .to-top {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid var(--green-dark);
+    background: #fff;
+    color: var(--green-dark);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s, color 0.2s;
+  }
+  .to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+  .to-top:hover { background: var(--green-dark); color: #fff; }
+  .to-top:focus-visible { outline: 2px solid var(--green-accent); outline-offset: 3px; }
+  @media (max-width: 768px) {
+    .to-top { right: 16px; bottom: 16px; width: 46px; height: 46px; }
+  }
   html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  #why { scroll-margin-top: -10px; }
+  #contacts { scroll-margin-top: 10px; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition: none !important; }
@@ -344,6 +375,60 @@
   .project-card:hover .img-wrapper img {
     transform: scale(1.05);
   }
+  .zoom-btn {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.92);
+    color: var(--green-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 6;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  .zoom-btn:hover { background: var(--green-dark); color: #fff; transform: scale(1.06); }
+  #built .zoom-btn { left: 12px; right: auto; }
+  .zoom-btn:focus-visible { outline: 2px solid var(--green-accent); outline-offset: 2px; }
+  .img-wrapper img { cursor: zoom-in; }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 40px;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img {
+    max-width: 92vw;
+    max-height: 88vh;
+    border-radius: 12px;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.5);
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: transparent;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.12); }
   .project-card {
     animation: projectIn 0.35s ease both;
   }
@@ -999,6 +1084,25 @@
     color: var(--text-gray); font-size: 13px;
   }
   .team-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .team-photo {
+    position: relative;
+    cursor: pointer;
+    text-align: center;
+    padding: 0 10px;
+    transition: background 0.2s;
+  }
+  .team-photo:hover { background: #c9dfd2; }
+  .team-photo:hover::after {
+    content: 'Заменить фото';
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 12px;
+    padding: 7px 4px;
+    text-align: center;
+  }
+  .team-photo:focus-visible { outline: 2px solid var(--green-accent); outline-offset: -3px; }
   .team-info { padding: 18px 20px; }
   .team-info h3 { font-size: 18px; margin-bottom: 4px; }
   .team-role { font-size: 14px; color: var(--text-gray); }
@@ -1319,7 +1423,7 @@
             <span class="project-name"><span data-edit="auto_42">GS-70</span></span>
             <span class="project-area"><span data-edit="auto_43">68 м²</span></span>
           </div>
-          <p class="project-beds"><span data-edit="auto_44">3 спальни</span></p>
+          <p class="project-beds"><span data-edit="auto_44">2 спальни</span></p>
           <div class="project-divider"></div>
           <div class="project-bottom">
             <span class="project-price"><span data-edit="auto_45">от 4 973 300 ₽</span></span>
@@ -1473,7 +1577,7 @@
             <span class="project-name"><span data-edit="auto_91">GS-124</span></span>
             <span class="project-area"><span data-edit="auto_92">124 м²</span></span>
           </div>
-          <p class="project-beds"><span data-edit="auto_93">3 спальни</span></p>
+          <p class="project-beds"><span data-edit="auto_93">5 спален</span></p>
           <div class="project-divider"></div>
           <div class="project-bottom">
             <span class="project-price"><span data-edit="auto_94">от 8 894 700 ₽</span></span>
@@ -1632,7 +1736,7 @@
         </div>
         <div class="built-info">
           <h3><span data-edit="auto_144">Сапуголи</span></h3>
-          <div class="built-meta"><span data-edit="auto_145">Казань · 2 этажа</span></div>
+          <div class="built-meta"><span data-edit="auto_145">Казань · 1 этаж</span></div>
         </div>
       </div>
       <div class="built-card" data-type="two">
@@ -1814,6 +1918,7 @@
 </section>
 
 <!-- FORM -->
+<div id="contacts" aria-hidden="true"></div>
 <section id="form">
   <div class="container">
     <div class="form-container">
@@ -1855,7 +1960,7 @@
   </div>
 </section>
 <!-- FOOTER -->
-<footer class="footer" id="contacts">
+<footer class="footer" id="footer">
   <div class="container">
     <div class="footer-grid">
       <div>
@@ -1887,6 +1992,8 @@
     </span></div>
   </div>
 </footer>
+<button type="button" class="to-top" id="toTop" aria-label="Наверх" title="Наверх">↑</button>
+
 <script>
   // Header scroll
   const header = document.getElementById('header');
@@ -2125,6 +2232,49 @@
     });
   }
   renderProjects(false);
+
+  // ===== Лупа: увеличение фото проектов =====
+  const lightbox = document.createElement('div');
+  lightbox.className = 'lightbox';
+  lightbox.innerHTML = '<button type="button" class="lightbox-close" aria-label="Закрыть">×</button><img alt="">';
+  document.body.appendChild(lightbox);
+  const lightboxImg = lightbox.querySelector('img');
+  const LOUPE = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>';
+
+  function closeLightbox() {
+    lightbox.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+  function openLightbox(src, alt) {
+    if (!src) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || '';
+    lightbox.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  lightbox.addEventListener('click', e => {
+    if (e.target === lightbox || e.target.classList.contains('lightbox-close')) closeLightbox();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && lightbox.classList.contains('show')) closeLightbox();
+  });
+
+  document.querySelectorAll('#projects .project-card .img-wrapper, #built .built-card .img-wrapper').forEach(wrap => {
+    const img = wrap.querySelector('img');
+    if (!img) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zoom-btn';
+    btn.setAttribute('aria-label', 'Увеличить фото');
+    btn.title = 'Увеличить';
+    btn.innerHTML = LOUPE;
+    wrap.appendChild(btn);
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      openLightbox(img.getAttribute('src'), img.alt);
+    });
+    img.addEventListener('click', () => openLightbox(img.getAttribute('src'), img.alt));
+  });
   // ===== Материалы: хотспоты =====
   const MATERIALS = [
     { title: 'Фасад', text: 'Баварская кладка из кирпича в 3–5 сочетающихся оттенках.' },
@@ -2193,6 +2343,77 @@
       if (note) note.textContent = LAND_TEXT[btn.dataset.land] || '';
     });
   });
+
+  // ===== Команда: замена фото по клику =====
+  const teamPhotos = (() => {
+    try { return JSON.parse(localStorage.getItem('teamPhotos') || '{}'); } catch (e) { return {}; }
+  })();
+  const saveTeamPhotos = () => {
+    try { localStorage.setItem('teamPhotos', JSON.stringify(teamPhotos)); } catch (e) {}
+  };
+
+  document.querySelectorAll('.team-photo').forEach((ph, i) => {
+    const render = () => {
+      const src = teamPhotos[i];
+      if (src) {
+        ph.innerHTML = '<img src="' + src + '" alt="Фото сотрудника">';
+      } else {
+        ph.textContent = 'Место для фото';
+      }
+    };
+    render();
+    ph.setAttribute('role', 'button');
+    ph.setAttribute('tabindex', '0');
+    ph.title = 'Нажмите, чтобы заменить фото';
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    ph.parentElement.appendChild(input);
+
+    const pick = () => input.click();
+    ph.addEventListener('click', pick);
+    ph.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+    });
+
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const tmp = new Image();
+        tmp.onload = () => {
+          const max = 600;
+          const scale = Math.min(1, max / Math.max(tmp.width, tmp.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(tmp.width * scale);
+          canvas.height = Math.round(tmp.height * scale);
+          canvas.getContext('2d').drawImage(tmp, 0, 0, canvas.width, canvas.height);
+          teamPhotos[i] = canvas.toDataURL('image/jpeg', 0.82);
+          saveTeamPhotos();
+          render();
+        };
+        tmp.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    });
+  });
+
+  // Кнопка «наверх»
+  const toTopBtn = document.getElementById('toTop');
+  if (toTopBtn) {
+    const toggleToTop = () => {
+      toTopBtn.classList.toggle('show', window.scrollY > 600);
+    };
+    window.addEventListener('scroll', toggleToTop, { passive: true });
+    toggleToTop();
+    toTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
 
   // Init
   calcPayment();
