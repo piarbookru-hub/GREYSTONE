@@ -1119,23 +1119,9 @@
   .team-photo {
     position: relative;
     overflow: hidden;
-    cursor: pointer;
     text-align: center;
     padding: 0;
-    transition: background 0.2s;
   }
-  .team-photo:hover { background: #c9dfd2; }
-  .team-photo:hover::after {
-    content: 'Заменить фото';
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.6);
-    color: #fff;
-    font-size: 12px;
-    padding: 7px 4px;
-    text-align: center;
-  }
-  .team-photo:focus-visible { outline: 2px solid var(--green-accent); outline-offset: -3px; }
   .team-info { padding: 18px 20px; }
   .team-info h3 { font-size: 18px; margin-bottom: 4px; }
   .team-role { font-size: 14px; color: var(--text-gray); }
@@ -2415,64 +2401,6 @@
   });
 
   renderLand('before');
-
-  // ===== Команда: замена фото по клику =====
-  const teamPhotos = (() => {
-    try { return JSON.parse(localStorage.getItem('teamPhotos') || '{}'); } catch (e) { return {}; }
-  })();
-  const saveTeamPhotos = () => {
-    try { localStorage.setItem('teamPhotos', JSON.stringify(teamPhotos)); } catch (e) {}
-  };
-
-  document.querySelectorAll('.team-photo').forEach((ph, i) => {
-    const render = () => {
-      const src = teamPhotos[i];
-      if (src) {
-        ph.innerHTML = '<img src="' + src + '" alt="Фото сотрудника">';
-      } else {
-        ph.textContent = 'Место для фото';
-      }
-    };
-    render();
-    ph.setAttribute('role', 'button');
-    ph.setAttribute('tabindex', '0');
-    ph.title = 'Нажмите, чтобы заменить фото';
-
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.style.display = 'none';
-    ph.parentElement.appendChild(input);
-
-    const pick = () => input.click();
-    ph.addEventListener('click', pick);
-    ph.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
-    });
-
-    input.addEventListener('change', () => {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const tmp = new Image();
-        tmp.onload = () => {
-          const max = 600;
-          const scale = Math.min(1, max / Math.max(tmp.width, tmp.height));
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(tmp.width * scale);
-          canvas.height = Math.round(tmp.height * scale);
-          canvas.getContext('2d').drawImage(tmp, 0, 0, canvas.width, canvas.height);
-          teamPhotos[i] = canvas.toDataURL('image/jpeg', 0.82);
-          saveTeamPhotos();
-          render();
-        };
-        tmp.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-      input.value = '';
-    });
-  });
 
   // Кнопка «наверх»
   const toTopBtn = document.getElementById('toTop');
