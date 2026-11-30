@@ -1053,9 +1053,33 @@
   }
   .land-toggle button.active { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,0.1); font-weight: 600; }
   .land-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
-  .land-card { background: var(--green-lighter); border-radius: 20px; padding: 28px; }
+  .land-card {
+    background: var(--green-lighter);
+    border-radius: 20px;
+    padding: 28px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-dark);
+    border: 1.5px solid transparent;
+    transition: all 0.2s;
+  }
+  .land-card:hover { transform: translateY(-3px); border-color: var(--green-light); }
+  .land-card.active { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+  .land-card:focus-visible { outline: 2px solid var(--green-accent); outline-offset: 2px; }
   .land-card h3 { font-size: 20px; margin-bottom: 8px; }
   .land-card p { font-size: 15px; color: var(--text-gray); }
+  .land-card.active h3,
+  .land-card.active p { color: #fff; }
+  .land-more {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.25);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .land-card.active .land-more { display: block; }
 
   /* ===== REVIEWS ===== */
   .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -1809,22 +1833,9 @@
       </div>
     </div>
     <p class="subtitle" id="landNote" style="margin-top:16px;"><span data-edit="auto_158">Казань, Набережные Челны и районы Татарстана.</span></p>
-    <div class="land-grid">
-      <div class="land-card">
-        <h3><span data-edit="auto_159">Подбор участка</span></h3>
-        <p><span data-edit="auto_160">Подбираем варианты под ваш бюджет и будущий дом.</span></p>
-      </div>
-      <div class="land-card">
-        <h3><span data-edit="auto_161">Проверка документов</span></h3>
-        <p><span data-edit="auto_162">Изучаем сведения об участке и возможные ограничения.</span></p>
-      </div>
-      <div class="land-card">
-        <h3><span data-edit="auto_163">Условия строительства</span></h3>
-        <p><span data-edit="auto_164">Учитываем подъезд, коммуникации и особенности грунта.</span></p>
-      </div>
-    </div>
+    <div class="land-grid" id="landGrid"></div>
     <div class="reviews-actions">
-      <a href="#form" class="btn btn-primary"><span data-edit="auto_165">Обсудить участок</span></a>
+      <a href="#form" class="btn btn-primary" id="landCta"><span data-edit="auto_165">Обсудить участок</span></a>
     </div>
   </div>
 </section>
@@ -2331,18 +2342,70 @@
   }
 
   // ===== Участок: до/после =====
-  const LAND_TEXT = {
-    before: 'До строительства: оцениваем участок, документы и условия подключения.',
-    after: 'После сдачи: готовый дом с благоустроенной территорией и подведёнными коммуникациями.'
+  const LAND_DATA = {
+    before: {
+      note: 'До строительства: оцениваем участок, документы и условия подключения.',
+      ctaText: 'Обсудить участок',
+      ctaHref: '#form',
+      cards: [
+        { h: 'Подбор участка', p: 'Подбираем варианты под ваш бюджет и будущий дом.', more: 'Учитываем площадь, форму, подъезд и перспективы застройки.' },
+        { h: 'Проверка документов', p: 'Изучаем сведения об участке и возможные ограничения.', more: 'Проверяем категорию земли, обременения и охранные зоны.' },
+        { h: 'Условия строительства', p: 'Учитываем подъезд, коммуникации и особенности грунта.', more: 'Оцениваем геологию, уклон и точки подключения к сетям.' }
+      ]
+    },
+    after: {
+      note: 'После сдачи: готовый дом с подключёнными коммуникациями и благоустроенной территорией.',
+      ctaText: 'Смотреть готовые дома',
+      ctaHref: '#built',
+      cards: [
+        { h: 'Готовый дом', p: 'Дом сдан, коммуникации подключены и проверены.', more: 'Проводим финальную приёмку и передаём документацию на дом.' },
+        { h: 'Гарантия на работы', p: 'Гарантия 5 лет и поддержка после сдачи.', more: 'Отвечаем на вопросы и помогаем с обслуживанием дома.' },
+        { h: 'Благоустройство', p: 'Территория готова к жизни.', more: 'Подъезд, площадка и подключения выполнены по проекту.' }
+      ]
+    }
   };
+
+  const landGrid = document.getElementById('landGrid');
+
+  function setLandText(el, text) {
+    if (!el) return;
+    const span = el.querySelector('[data-edit]');
+    (span || el).textContent = text;
+  }
+
+  function renderLand(mode) {
+    const data = LAND_DATA[mode] || LAND_DATA.before;
+    setLandText(document.getElementById('landNote'), data.note);
+    const cta = document.getElementById('landCta');
+    if (cta) {
+      setLandText(cta, data.ctaText);
+      cta.setAttribute('href', data.ctaHref);
+    }
+    if (!landGrid) return;
+    landGrid.innerHTML = '';
+    data.cards.forEach((c) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'land-card';
+      card.innerHTML = '<h3>' + c.h + '</h3><p>' + c.p + '</p><span class="land-more">' + c.more + '</span>';
+      card.addEventListener('click', () => {
+        const wasActive = card.classList.contains('active');
+        Array.prototype.forEach.call(landGrid.children, el => el.classList.remove('active'));
+        if (!wasActive) card.classList.add('active');
+      });
+      landGrid.appendChild(card);
+    });
+  }
+
   document.querySelectorAll('[data-land]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('[data-land]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const note = document.getElementById('landNote');
-      if (note) note.textContent = LAND_TEXT[btn.dataset.land] || '';
+      renderLand(btn.dataset.land);
     });
   });
+
+  renderLand('before');
 
   // ===== Команда: замена фото по клику =====
   const teamPhotos = (() => {
